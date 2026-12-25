@@ -473,7 +473,7 @@
       if (Hx.dist(src, t) <= 1) { deal(W, src, t, atkOf(W, src), 'phys', { ability: true, canCrit: true }); fxText(W, src, 'VANISH', '#a05cff'); } }); }
     if (src && alive(src)) {
       if (src.fl.has('bloodrush')) { src.mana = Math.min(src.maxMana, src.mana + src.maxMana * 0.6); buff(src, 'asPct', 0.3, sec(3), W); }
-      if (src.fl.has('rampage')) src.mana = Math.min(src.maxMana, src.mana + src.maxMana * 0.5);
+      if (src.fl.has('rampage')) { src.mana = Math.min(src.maxMana, src.mana + src.maxMana * 0.7); heal(W, src, src.maxHp * 0.12, true); }
     }
   }
 
@@ -771,7 +771,7 @@
     }
     if (u.plant && W.t % 10 === 0) { const ow = W.byId[u.owner]; if (ow && ow.ab && ow.ab.network) for (const e of enemies(W, u)) if (Hx.dist(e, u) === 1) slow(W, e, ow.ab.network, 0.6); }
     const m = u.m;
-    if (u.ab && u.ab.repulse && W.t % sec(u.ab.repulse) === 0) for (const e of enemies(W, u)) if (Hx.dist(e, u) === 1) push(W, u, e, 2);
+    if (u.ab && u.ab.repulse && W.t % sec(u.ab.repulse) === 0) for (const e of enemies(W, u)) if (Hx.dist(e, u) === 1) { push(W, u, e, 2); deal(W, u, e, atkOf(W, u) * 0.4, 'phys', { ability: true }); slow(W, e, 0.3, 1.5); }
     if (u.ab && u.ab.aura && W.t % 10 === 0 && !(u.flyU > W.t)) for (const e of enemies(W, u)) if (Hx.dist(e, u) === 1) deal(W, u, e, u.ab.aura * apOf(u) * 0.5, 'magic', { dot: true });
     if (m.regen) { W.healBy = u.id; heal(W, u, u.maxHp * m.regen / TPS); W.healBy = 0; }
     if (W.chrono && W.t % 5 === 0) { (u.hpHist = u.hpHist || []).push(u.hp); if (u.hpHist.length > 16) u.hpHist.shift(); }

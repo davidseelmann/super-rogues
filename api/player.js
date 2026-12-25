@@ -18,7 +18,7 @@ const getStore = require('./_store');
 const P = require('./_player');
 const D = globalThis.B;
 // they will be how bought crowns arrive later. Codes are case-insensitive.
-const CODES = { thanks: 1000 };
+const CODES = (global.__BAL_MEM || process.env.NODE_ENV !== 'production') ? { thanks: 1000 } : {};
 
 module.exports = async (req, res) => {
   if (handleCors(req, res)) return;
@@ -116,6 +116,19 @@ module.exports = async (req, res) => {
       Object.assign(p, { gems: left, name });
       const xp = []; await P.xpSpend(st, p, price, xp);
       return send(res, 200, Object.assign(await P.ownView(st, p), { renamed: name, xp }));
+    }
+    if (b.op === 'quest-claim') {
+      const day = clean(b.day, 12), qid = clean(b.qid, 24);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return send(res, 400, { error: 'Bad day' });
+      const reward = qid === 'streak7' ? D.DAILY_STREAK_REWARD : (D.DAILY_QUEST_MAP && D.DAILY_QUEST_MAP[qid]);
+      if (!reward) return send(res, 400, { error: 'Unknown quest' });
+      const key = 'dq:' + pid + ':' + day + ':' + qid;
+      if (await st.getKV(key)) return send(res, 409, { error: 'Already claimed' });
+      await st.setKV(key, '1');
+      if (reward.crowns > 0) await P.grant(st, p, reward.crowns);
+      const xp = [];
+      if (reward.xp > 0) await P.addXp(st, p, reward.xp, qid === 'streak7' ? '7-day quest streak' : 'Daily quest: ' + reward.title, xp, 'first');
+      return send(res, 200, Object.assign(await P.ownView(st, p), { claimed: qid, xp }));
     }
     if (b.op === 'ratings') {
       if (!D.hasPerk(P.perksOf(p), 'elo')) return send(res, 403, { error: 'Unlock Content Elo in the Crown Shop' });

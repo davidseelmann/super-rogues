@@ -169,4 +169,4 @@ async function grantAchs(st, p, sent) {
   p.achs = JSON.stringify(had.concat(fresh)); await st.setProgress(p.pid, { achs: p.achs });
   return fresh;
 }
-module.exports = { champView, grantAchs, tauntText, grant, perksOf, isKing, row, rollSeason, payLeagues, sync, linkRef, heroGames, profileView, kingExtras, ownView, codeOf, xpClear, xpFloor, xpBoss, xpSpend, xpGame, xpDuel, levelView };
+module.exports = { champView, grantAchs, tauntText, grant, addXp, perksOf, isKing, row, rollSeason, payLeagues, sync, linkRef, heroGames, profileView, kingExtras, ownView, codeOf, xpClear, xpFloor, xpBoss, xpSpend, xpGame, xpDuel, levelView };

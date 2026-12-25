@@ -74,6 +74,13 @@
     onyx: { splash: 'art/onyx/splash.jpg', crop: { x: 0.5, y: 0.38, z: 1.05 }, flip: false, scale: 1 },   // Onyx
     medic: { splash: 'art/combat-medic/splash.jpg', crop: { x: 0.5, y: 0.28, z: 1.2 }, flip: false, scale: 1 },   // Combat Medic
     gardener: { splash: 'art/gardener/splash.jpg', crop: { x: 0.5, y: 0.27, z: 1.2 }, flip: false, scale: 1 },   // Gardener
+    // painted boss portraits (art/bosses/<key>/splash.jpg)
+    gorewarden: { splash: 'art/bosses/gorewarden/splash.jpg', crop: { x: 0.5, y: 0.34, z: 1.15 }, flip: false, scale: 1 },
+    hollowking: { splash: 'art/bosses/hollowking/splash.jpg', crop: { x: 0.5, y: 0.34, z: 1.15 }, flip: false, scale: 1 },
+    mirewitch: { splash: 'art/bosses/mirewitch/splash.jpg', crop: { x: 0.5, y: 0.35, z: 1.15 }, flip: false, scale: 1 },
+    colossus: { splash: 'art/bosses/colossus/splash.jpg', crop: { x: 0.5, y: 0.34, z: 1.15 }, flip: false, scale: 1 },
+    packlord: { splash: 'art/bosses/packlord/splash.jpg', crop: { x: 0.5, y: 0.34, z: 1.15 }, flip: false, scale: 1 },
+    lichqueen: { splash: 'art/bosses/lichqueen/splash.jpg', crop: { x: 0.5, y: 0.34, z: 1.15 }, flip: false, scale: 1 },
   };
   const live = {}, subs = [], cache = {};
   let ver = 0;
@@ -109,11 +116,13 @@
     }
   }
   function reset(key) { if (OFFICIAL[key]) mount(key, OFFICIAL[key], 'official'); else { delete live[key]; changed(key); } }
-  function boot() { for (const k of Object.keys(OFFICIAL)) if (B.HEROES && B.HEROES[k]) reset(k); }
+  function boot() { for (const k of ['bastion', 'vex', 'pyra', 'lumen', 'kestrel']) if (OFFICIAL[k]) reset(k); }
 
   const get = key => {
     const k = (B.heroKey && B.heroKey(key)) || key;
-    const a = live[k] || live[key];
+    let a = live[k] || live[key];
+    if (!a && OFFICIAL[k]) { reset(k); a = live[k]; }
+    else if (!a && OFFICIAL[key]) { reset(key); a = live[key]; }
     return a && a.ready ? a : null;
   };
   function sprite(key) { const a = get(key); return a && a.anims.idle && a.anims.idle.length ? a : null; }

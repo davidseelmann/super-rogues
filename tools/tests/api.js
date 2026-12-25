@@ -291,7 +291,7 @@ async function call(h, method, data, hdr = {}) {
     ok(x.json.axp === B.xpForLevel(6) + 90 && x.json.level === 6, 'v46: an old level 6 (55 XP) stays level 6, half way (690 XP)');
     x = await call(player, 'POST', { op: 'me', pid: L }, hk);
     ok(x.json.axp === 690, '...converted only once');
-    ok(B.lockedFor(1).length === 23 && B.lockedFor(4).includes('seraph') && !B.lockedFor(4).includes('morrow') && B.lockedFor(21).length === 0, 'v99 (review #181): levels 2 to 5 unlock the 8 other heroes (two a level), then items and powers');
+    ok(B.lockedFor(1).length === 51 && B.lockedFor(4).includes('seraph') && !B.lockedFor(4).includes('morrow') && B.lockedFor(35).length === 0, 'v1.23: levels 2 to 33 unlock the 36 other heroes, items and powers spread to 34');
   }
   // review #82 (David): runs counted once, a given-up game counts, PvP rating per hero
   { const stats = require('../../api/stats'), H = 'd'.repeat(32), h5 = { 'x-real-ip': '5.5.5.5' };
@@ -388,6 +388,11 @@ async function call(h, method, data, hdr = {}) {
         ok((await call(pr, 'POST', { op: 'redeem', pid: D1, code: 'thanks' })).code === 409 && global.__BAL_MEMDATA.players[D1].gems === g0 + 1000, '...only once per player');
         ok((await call(pr, 'POST', { op: 'redeem', pid: D1, code: 'nope' })).code === 400, 'a wrong code gives nothing');
         ok(!require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'js', 'data.js'), 'utf8').includes('thanks') && !require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'js', 'ui.js'), 'utf8').includes("'thanks'"), 'the codes never reach the game files'); }
+      { const g0 = global.__BAL_MEMDATA.players[D1].gems | 0, x0 = global.__BAL_MEMDATA.players[D1].axp | 0, qd = '2026-12-25', qw = B.DAILY_QUEST_MAP.win_fights;
+        v = await call(pr, 'POST', { op: 'quest-claim', pid: D1, day: qd, qid: 'win_fights' });
+        ok(v.code === 200 && v.json.crowns === g0 + qw.crowns && global.__BAL_MEMDATA.players[D1].axp === x0 + qw.xp, 'v1.23: quest-claim awards crowns and XP');
+        ok((await call(pr, 'POST', { op: 'quest-claim', pid: D1, day: qd, qid: 'win_fights' })).code === 409, '...and deduplicates duplicate claims (409)');
+        ok((await call(pr, 'POST', { op: 'quest-claim', pid: D1, day: qd, qid: 'bogus_quest' })).code === 400, '...and rejects invalid quest ids (400)'); }
       v = await call(pr, 'POST', { op: 'title', pid: D1, title: 'perfect' }); ok(v.code === 200 && v.json.title === 'Flawless' && v.json.titleId === 'perfect', 'show an earned achievement as your title');
       v = await call(pr, 'POST', { op: 'profile', pid: E1, code: cD }); ok(v.json.profile.title === 'Flawless' && v.json.profile.achs.includes('perfect'), 'the profile shows the title under the name and the achievements');
       ok((await call(elo, 'GET')).json.top.some(p => p.title === 'Flawless'), 'the ladder shows the title');

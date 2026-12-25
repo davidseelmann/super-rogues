@@ -67,6 +67,11 @@
     run.relicOffer = C.startRelics ? pickN(run, relicsOf(run).map(r => r.id), C.startRelics) : [];
     run.lives = C.lives; run.wardV = 1;
     run.bosses = B.BOSS_SLOTS.map(s => pick(run, s));   // which boss waits in each slot this game
+    if (opts && opts.daily && opts.daily.day && opts.daily.mutatorId) {
+      run.daily = { day: opts.daily.day, mutatorId: opts.daily.mutatorId };
+      const dm = B.DAILY_MUTATORS && B.DAILY_MUTATORS.find(x => x.id === opts.daily.mutatorId);
+      if (dm && dm.startGold) run.gold += dm.startGold;
+    }
     return run;
   }
   // newly acquired heroes are automatically placed in an appropriate frontline/mid/back hex (and flagged justJoined until moved or fought)
@@ -130,6 +135,10 @@
     for (const id of h.items) addMods(m, (B.ITEM[id] || {}).mods);
     for (const b of setBonuses(h.items)) addMods(m, b.mods);
     for (const id of run.relics) addMods(m, (B.RELIC[id] || {}).mods);
+    if (run.daily && run.daily.mutatorId && B.DAILY_MUTATORS) {
+      const dm = B.DAILY_MUTATORS.find(x => x.id === run.daily.mutatorId);
+      if (dm && dm.heroMods) addMods(m, dm.heroMods);
+    }
     addMods(m, h.bonus);
     addMods(m, relicStats(run, h));
     return m;
@@ -327,6 +336,11 @@
       if (M.enemyHp) d.hp *= 1 + M.enemyHp;
       if (has(run, 'cursecoin')) d.hp *= 1 + 0.05 * (run.coinN || 0);   
       if (M.enemyAtk) d.atk *= 1 + M.enemyAtk;
+      if (run.daily && run.daily.mutatorId && B.DAILY_MUTATORS) {
+        const dm = B.DAILY_MUTATORS.find(x => x.id === run.daily.mutatorId);
+        if (dm && dm.enemyHpMul) d.hp *= dm.enemyHpMul;
+        if (dm && dm.enemyAtkMul) d.atk *= dm.enemyAtkMul;
+      }
       if (e.elite) B.Sim.applyElite(d, B.ELITES.find(x => x.id === e.elite));
       return { def: d, c: e.c, r: e.r };
     });
@@ -997,7 +1011,9 @@
     if (ch.next) {
       const M = run.nextMod = run.nextMod || {};
       for (const k in ch.next) M[k] = typeof ch.next[k] === 'number' ? (M[k] || 0) + ch.next[k] : ch.next[k];
-      msg += ' It will matter in your next fight.';
+      if (a === 'none' && msg === 'Nothing happens.') msg = 'Your squad rallies! Bonus ready for your next fight.';
+      else msg += ' It will matter in your next fight.';
+      if (a === 'none') got('boost', modsText(ch.next));
     }
     if (has(run, 'xmap')) { const id = randomItem(run); run.bag.push(id); got('item', id); msg += ' The Treasure Map finds ' + iname(id) + '.'; }   
     run.cur.done = msg; run.cur.gains = gains; return msg;

@@ -61,7 +61,7 @@
     // A map option was tapped: opens that fight, shop or event (Run.choose).
     choose: i => { Run.choose(U.run, +i); ui.info = null; save(); render(); window.scrollTo(0, 0); },
     // A power was picked at a level-up.
-    spec: i => { Run.chooseSpec(U.run, +i); save(); render(); },
+    spec: i => { Run.chooseSpec(U.run, +i); if (U.recordQuestProgress) U.recordQuestProgress('level_hero', 1); save(); render(); },
     // Hero chosen to inspect for Boss Upgrade
     'upgrade-select-hero': uid => { ui.upgradeHero = +uid; sfx('tap'); render(); },
     // Path chosen for Boss Upgrade
@@ -72,6 +72,7 @@
       const ok = Run.upgradeHero(U.run, selUid, +idx);
       if (ok) {
         sfx('levelup');
+        if (U.recordQuestProgress) U.recordQuestProgress('awaken_path', 1);
         const h = U.run.heroes.find(x => x.uid === selUid);
         if (B.Juice) {
           const el = document.querySelector('.upgrade-screen');
@@ -111,8 +112,21 @@
       sfx('tap');
       U.drawPreview();
     },
-    // Battle speed 1x / 2x / 4x (unlocked for all players). skip plays the fight at once (perk).
-    speed: s => { ui.speed = +s; store.set('balance.speed', ui.speed); document.querySelectorAll('[data-act=speed]').forEach(b => b.classList.toggle('on', +b.dataset.arg === ui.speed)); },
+    // Battle speed 1x / 2x / 4x (unlocked for all players) + Pause toggle. skip plays the fight at once (perk).
+    speed: s => { ui.speed = [1, 2, 4].includes(+s) ? +s : 1; store.set('balance.speed', ui.speed); document.querySelectorAll('[data-act=speed]').forEach(b => b.classList.toggle('on', +b.dataset.arg === ui.speed)); },
+    pause: () => {
+      if (!U.battle || U.battle.W.over) return;
+      U.battle.paused = !U.battle.paused;
+      sfx('pause');
+      const pb = document.querySelector('.pausebtn');
+      if (pb) {
+        pb.classList.toggle('on', !!U.battle.paused);
+        pb.innerHTML = I(U.battle.paused ? 'play' : 'pause');
+        pb.setAttribute('aria-label', U.battle.paused ? 'Resume battle' : 'Pause battle');
+      }
+      const mb = document.getElementById('mcombat-badge');
+      if (mb) { mb.textContent = U.battle.paused ? 'PAUSED' : '⚔ COMBAT LIVE'; mb.classList.toggle('paused', !!U.battle.paused); }
+    },
     skip: () => {
       const gau = (U.battle && U.battle.gau) || (U.run && U.run.cur && U.run.cur.type === 'gauntlet');
       if (gau) { toast('Duels and the final fight cannot be skipped.'); return; }
@@ -184,7 +198,7 @@
       const err = Run.buy(U.run, +i);
       if (err) { toast(err); sfx('deny'); if (B.Juice) B.Juice.bump(card, 'shake'); return; }
       sfx('buy'); if (B.Juice && pic) { B.Juice.flyCopy(pic, '#top [data-act=team]'); B.Juice.confettiAt(card, 16, { speed: 300 }); }
-      if (s0 && s0.kind === 'item') U.autoGear();
+      if (s0 && s0.kind === 'item') { U.autoGear(); if (U.recordQuestProgress) U.recordQuestProgress('buy_items', 1); }
       ui.justSold = +i; save(); render(); ui.justSold = null;
     },
     'buy-swap': uid => { const i = ui.swapBuy, err = Run.buy(U.run, i, +uid); closeModal(); if (err) { toast(err); sfx('deny'); return; } sfx('buy'); ui.justSold = i; ui.swapBuy = null; save(); render(); ui.justSold = null; },
@@ -381,8 +395,14 @@
     // Closes the open sheet.
     close: () => { closeModal(); ui.fromCodex = false; ui.gsel = null; ui.heroInfo = 0; if (!U.battle) render(); },
     // Opens the ladder.
-    scores: () => U.openScores(),
+    scores: () => U.openScores('players'),
     'player-tab': () => U.openScores('player'),
+    quests: () => U.openQuests(),
+    'quest-claim': (id, el) => { const r = U.claimDailyQuest && U.claimDailyQuest(id); if (!r) return; sfx('chest'); if (B.Juice && el) B.Juice.confettiAt(el, 45); U.openQuests(); header(); if (U.screen === 'title') render(); },
+    'streak-claim': (_arg, el) => { const r = U.claimStreakChest && U.claimStreakChest(); if (!r) return; sfx('chest'); if (B.Juice && el) B.Juice.confettiAt(el, 80); U.openQuests(); header(); if (U.screen === 'title') render(); },
+    'daily-run': () => { const dc = U.dailyChallengeState(); closeModal(); U.run = Run.newRun(dc.seed, { locked: B.lockedFor(lvlNow()), deck: store.get('balance.freeDeck', null), daily: { day: dc.day, mutatorId: dc.mutator.id } }); const offer = U.run.startOffer || [], mid = offer[1] || offer[0] || null; ui.startPick = mid ? [mid] : []; ui.startRelic = null; ui.focusRelic = null; ui.focus = mid; ui.startStep = 1; ui.randomBusy = false; ui.lastGold = null; ui.goldHold = null; U.screen = 'run'; save(); render(); toast('Daily Challenge: ' + dc.mutator.name); },
+    music: () => { if (!B.Sfx || !B.Sfx.toggleMusic) return; B.Sfx.toggleMusic(); if (ui.modal === 'home') { openModal(U.homeMenuHTML()); ui.modal = 'home'; } },
+    haptics: () => { if (!B.Sfx || !B.Sfx.toggleHaptics) return; B.Sfx.toggleHaptics(); if (ui.modal === 'home') { openModal(U.homeMenuHTML()); ui.modal = 'home'; } },
     // Opens the hidden balance dashboard (stats.html) in a new tab.
     stats: () => { window.open('stats.html', '_blank', 'noopener'); },
     'relic-info': id => { const r = RELIC[id]; if (r) toast(r.name + ': ' + r.desc, true); },
@@ -431,8 +451,8 @@
   function refreshBehind() { header(); if (U.run && U.run.phase === 'deploy' && U.screen !== 'battle') { U.preview = U.worldFor(true); U.drawPreview(); } else if (U.run && U.screen !== 'battle') U.mountBgBoard(); }
 
   // every tap has a sound; these actions have their own (null = the action plays it, it depends on the outcome)
-  const ACT_SFX = { 'gear-equip': null, 'gear-auto': null, sell: null, buy: null, reroll: null, sound: null, fight: null, 'start-go': 'go', choose: 'pick', 'start-pick': 'pick', 'recruit-pick': 'pick', 'over-next': 'pick', 'start-relic': 'pick', 'start-next': 'pick', 'start-back': 'back',
-    spec: 'unlock', event: 'pick', 'event-target': 'pick', equip: 'pick', bag: 'pick', unequip: 'back', close: 'back', 'event-back': 'back', sell: 'coin', 'result-ok': 'pick', 'stat-info': null, 'cos-preview': null };
+  const ACT_SFX = { 'gear-equip': null, 'gear-auto': null, sell: null, buy: null, reroll: null, sound: null, music: 'tap', haptics: 'tap', pause: null, 'quest-claim': null, 'streak-claim': null, fight: null, 'start-go': 'go', choose: 'pick', 'start-pick': 'pick', 'recruit-pick': 'pick', 'over-next': 'pick', 'start-relic': 'pick', 'start-next': 'pick', 'start-back': 'back',
+    spec: 'unlock', event: 'pick', 'event-target': 'pick', equip: 'pick', bag: 'pick', unequip: 'back', close: 'back', 'event-back': 'back', 'result-ok': 'pick', 'stat-info': null, 'cos-preview': null };
   document.addEventListener('click', e => {
     const foeEl = !e.target.closest('[data-act]') && e.target.closest('[data-foe]');
     if (foeEl) {
@@ -440,7 +460,6 @@
       const u = W && W.units && W.units.find(x => !x.dead && x.side === 1 && x.key === key);
       if (u) {
         ui.info = ui.info === u.id ? null : u.id;
-        if (B.UIAudio) B.UIAudio.pop();
         sfx('tap');
         const el = $('#info'); if (el) { el.innerHTML = U.infoHTML(); el.classList.toggle('empty', !ui.info); }
         if (!U.battle) U.drawPreview();
@@ -453,7 +472,6 @@
       const u = W && W.byId && W.byId[id];
       if (u) {
         ui.info = ui.info === u.id ? null : u.id;
-        if (B.UIAudio) B.UIAudio.pop();
         sfx('tap');
         const el = $('#info'); if (el) { el.innerHTML = U.infoHTML(); el.classList.toggle('empty', !ui.info); }
         if (!U.battle) U.drawPreview();
@@ -462,17 +480,6 @@
     }
     const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
     e.preventDefault(); const act = el.dataset.act, f = ACT[act];
-    if (B.UIAudio) {
-      if (el.classList.contains('primary') || el.classList.contains('cta') || el.classList.contains('big') || act === 'fight' || act === 'new-run' || act === 'continue-run') {
-        B.UIAudio.chunky();
-      } else if (el.classList.contains('tab') || el.classList.contains('gtab') || el.classList.contains('chip') || el.classList.contains('ibtn')) {
-        B.UIAudio.tick();
-      } else if (el.classList.contains('spot') || el.classList.contains('ped') || el.classList.contains('bnc') || el.classList.contains('opt') || act === 'pick' || act === 'start-pick' || act === 'start-relic') {
-        B.UIAudio.pop();
-      } else {
-        B.UIAudio.tap();
-      }
-    }
     const snd = act in ACT_SFX ? ACT_SFX[act] : 'tap'; if (snd) sfx(snd);
     if (f) f(el.dataset.arg, el);
   });

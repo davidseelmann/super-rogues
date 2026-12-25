@@ -16,7 +16,7 @@
   const SLOT_LV = [3, 4, 5];   // each of these levels opens one more item slot (run.js slots)
   const futureSlots = h => SLOT_LV.filter(l => l > h.lvl);
   const maxSlots = h => Run.slots(U.run, h) + futureSlots(h).length;
-  const gearStats = h => { const d = Run.heroDef(U.run, h); return { hp: Math.round(d.hp), atk: Math.round(d.atk), ap: Math.round(d.ap) }; };
+  const gearStats = h => { const d = Run.heroDef(U.run, h); return { hp: Math.round(d.hp), atk: Math.round(d.atk), ap: Math.round(d.ap), armor: Math.round(d.armor || 0), as: Number(d.as || 0).toFixed(2), range: d.range || 1 }; };
   function gearHTML() {
     if (ui.heroInfo && U.run.heroes.some(h => h.uid === ui.heroInfo)) return `<div class="shead"><button class="chip" data-act="hero-info" data-arg="0">← Gear</button><b>${I('user')} Hero</b><span class="grow"></span><button data-act="close" aria-label="Close">✕</button></div>${heroCardHTML(U.run.heroes.find(h => h.uid === ui.heroInfo))}`;
     const h = gearHero(); if (!h) return '';
@@ -27,7 +27,7 @@
     const microStat = it => {
       if (!it || !it.desc) return '';
       const part = it.desc.split(',')[0].trim();
-      return esc(part.length > 18 ? part.slice(0, 17) + '…' : part);
+      return esc(part.length > 22 ? part.slice(0, 21) + '…' : part);
     };
     const socks = [];
     for (let i = 0; i < maxSlots(h); i++) {
@@ -59,7 +59,8 @@
       <div class="gtabs">${tabs}</div>
       <div class="gstage" data-drop="hero:${h.uid}">
         <button class="gart" data-act="hero-info" data-arg="${h.uid}" aria-label="${esc(d.name)}: see the hero"><img src="${por(h.key, 104, true)}" alt=""><span class="glv">Lv ${h.lvl}</span>${I('info', 'gi')}</button>
-        <div class="gside"><div class="gstats"><span data-st="hp" data-act="stat-info" data-arg="hp" role="button" tabindex="0" title="Health">${I('heart')}<b>${st.hp}</b></span><span data-st="atk" data-act="stat-info" data-arg="atk" role="button" tabindex="0" title="Attack">${I('sword')}<b>${st.atk}</b></span><span data-st="ap" data-act="stat-info" data-arg="ap" role="button" tabindex="0" title="Magic (AP)">${I('bolt')}<b>${st.ap}</b></span></div>
+        <div class="gside"><div class="gstats"><span data-st="hp" data-act="stat-info" data-arg="hp" role="button" tabindex="0" title="Health">${I('heart')}<b>${st.hp}</b></span><span data-st="atk" data-act="stat-info" data-arg="atk" role="button" tabindex="0" title="Attack">${I('sword')}<b>${st.atk}</b></span><span data-st="ap" data-act="stat-info" data-arg="ap" role="button" tabindex="0" title="Magic (AP)"><i class="g-ap">✦</i><b>${st.ap}</b></span></div>
+          <div class="gstats-sub"><span title="Defense">⛨ <b>${st.armor}</b></span><span title="Attacks per second">» <b>${st.as}</b></span><span title="Range (hexes)">➶ <b>${st.range}</b></span></div>
           <div class="gsockets n${Math.min(maxSlots(h), 6)}">${socks.join('')}</div>${sets ? `<div class="gsets">${sets}</div>` : ''}</div>
       </div>
       ${det}
@@ -88,7 +89,7 @@
     for (const k of ['hp', 'atk', 'ap']) if (after[k] !== before[k]) { const el = $(`#modal .gstats [data-st=${k}] b`); if (el) { B.Juice.countUp(el, before[k], after[k], 500); B.Juice.bump(el.parentElement); } }
   }
   // with Auto on (the default), gear that lands in the
-  // bag goes on by itself; a choice by hand in Gear turns Auto off, the purple button turns it on again
+  // bag goes on by itself; a choice by hand in Gear turns Auto off, tapping Auto-equip turns it back on
   const autoOn = () => U.run && U.run.autoGear !== false;
   function autoGear() {
     if (!autoOn() || U.battle || !U.run.bag.length || U.run.phase === 'over' || ui.modal === 'gear') return;
@@ -96,7 +97,7 @@
     save(); header(); const t = $('#top [data-act=team]'); if (t && B.Juice) B.Juice.bump(t, 'pop');
     clearTimeout(autoGear.h); autoGear.h = setTimeout(() => toast('Auto-equip put on your new gear'), 500);
   }
-  function manualGear() { if (autoOn()) { U.run.autoGear = false; toast('Auto-equip is off: you choose. The purple button turns it back on.'); } }
+  function manualGear() { if (autoOn()) { U.run.autoGear = false; toast('Auto-equip is off: you choose. Tap Auto-equip to turn it back on.'); } }
   function gearDo(fn, uid) { manualGear(); const h = U.run.heroes.find(x => x.uid === uid), before = h ? gearStats(h) : null; const r = fn(); ui.gsel = null; ui.gHero = uid; save(); if (ui.modal === 'gear') openGear(); if (U.run && U.run.phase === 'deploy') render(); else U.refreshBehind(); if (r && r.sock >= 0 && before) gearFx(uid, r.sock, r.id, before); }
   // the decisions live in run.js (Run.autoEquip: hero profiles, item scores, best match first)
   function gearAuto() { return Run.autoEquip(U.run); }
@@ -333,7 +334,7 @@
       <div class="wallet"><span class="wc">👑</span><div><b>${a.crowns | 0}</b> crown${(a.crowns | 0) === 1 ? '' : 's'}<span class="small dim">Season ${season} · ${days} day${days === 1 ? '' : 's'} left</span></div></div>
       ${a.account ? '' : '<p class="small center dim">Your account starts when your first game ends. Then crowns, unlocks and your invite link live here.</p>'}
       ${a.account ? (ui.redeemOpen ? `<form class="row redeem" data-form="redeem"><input name="code" maxlength="40" placeholder="Code" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Redeem</button></form>` : '<div class="center"><button class="linkbtn redeemb" data-act="redeem-open">🎟 Redeem a code</button></div>') : ''}
-      <div class="stabs">${[['perks', 'Perks'], ['style', 'Style'], ['king', 'Name & King'], ['earn', 'Earn'], ['invite', 'Invite']].map(([id, n]) => `<button class="${(ui.shopTab || 'perks') === id ? 'on' : ''}" data-act="shop-tab" data-arg="${id}">${n}</button>`).join('')}</div>
+      <div class="stabs">${[['perks', 'Perks'], ['style', 'Style'], ['king', 'King'], ['earn', 'Earn'], ['invite', 'Invite']].map(([id, n]) => `<button class="${(ui.shopTab || 'perks') === id ? 'on' : ''}" data-act="shop-tab" data-arg="${id}">${n}</button>`).join('')}</div>
       ${(ui.shopTab || 'perks') === 'earn' ? `<h3>Earn crowns</h3>
       <p class="small">🏆 Every duel you win: +1 crown. And the first time you reach a league this season, the crowns on its banner (league points come at the end of each run). A new season every ${B.SEASON.days} days sends everyone back to Bronze, so the crowns come again.</p>
       <div class="crlist">${leagues}</div>` : ''}
@@ -467,5 +468,44 @@
       <li><b>✨ Account Level:</b> Every game earns XP by how far it went (+${B.GAME_XP.played} for playing, +${B.GAME_XP.fight} per fight won, +${B.GAME_XP.boss} per boss, +${B.GAME_XP.reached} for completing the run, +${B.GAME_XP.duel} per Gauntlet floor won, +${B.GAME_XP.champion} for the Gauntlet crown), plus bonuses the first time you complete a run with each hero (+${B.ACCOUNT.heroClear}) and beat each boss (+${B.ACCOUNT.boss}), and for crowns spent (+${B.ACCOUNT.crownXp} each). Each level needs a bit more XP than the last, and every level opens rewards: new heroes (two a level up to level 5), items, powers, hero portraits, voice lines and titles (see the road on the title or in Ladder → Player).</li>
     </ol></details>`;
 
-  Object.assign(U, { autoGear, autoOn, maxSlots, HOWTO, refreshShop, heroPeekHTML, manualGear, gearPut, openGear, gearHero, gearDo, gearAuto, openScores, openProfile, openMyProfile, followText, achsHTML, avatarPickHTML, openShop });
+  function questsHTML() {
+    const dq = U.dailyQuest(), dc = U.dailyChallengeState();
+    const SR = B.DAILY_STREAK_REWARD || { days: 7, xp: 60, crowns: 15 };
+    const streakDays = dq.streak ? dq.streak.days | 0 : 0;
+    const streakClaimed = !!(dq.streak && dq.streak.chestClaimedDay === dq.day);
+    const pips = Array.from({ length: SR.days || 7 }, (_, i) => `<i class="qpip ${i < streakDays ? 'on' : ''}">${i + 1}</i>`).join('');
+    const rows = dq.items.map(q => {
+      const pctW = Math.min(100, Math.round(100 * q.cur / Math.max(1, q.goal)));
+      const act = q.claimed ? '<span class="qdone">Done ✓</span>'
+        : q.ready ? `<button class="primary qclaim" data-act="quest-claim" data-arg="${esc(q.id)}">Claim</button>`
+        : `<span class="qprog">${q.cur}/${q.goal}</span>`;
+      return `<div class="qrow ${q.ready ? 'ready' : ''} ${q.claimed ? 'claimed' : ''}">
+        <div class="qmain">
+          <div class="qhead"><b>${esc(q.title)}</b><span class="qrew">+${q.xp} XP · 👑 ${q.crowns}</span></div>
+          <div class="qdesc">${esc(q.desc)}</div>
+          <div class="qbar"><i style="width:${pctW}%"></i></div>
+        </div>
+        <div class="qact">${act}</div>
+      </div>`;
+    }).join('');
+    const streakAct = streakClaimed ? '<span class="qdone">Claimed ✓</span>'
+      : dq.streakReady ? '<button class="primary qclaim" data-act="streak-claim">Claim Chest</button>'
+      : `<span class="qprog">${streakDays}/${SR.days || 7}</span>`;
+    const dcBest = dc.won ? 'Cleared today ✓' : dc.bestDay ? `Best: Day ${dc.bestDay}` : 'Shared seed · Everyone gets the same path';
+    return `<div class="shead"><b>${I('calendar')} Daily Quests</b><button data-act="close" aria-label="Close">✕</button></div>
+      <div class="qstreak">
+        <div class="qstreak-top"><div><b>7-Day Streak Chest</b><div class="qdesc">${streakDays}/${SR.days || 7} days · Chest: +${SR.xp} XP &amp; 👑 ${SR.crowns}</div></div><div class="qact">${streakAct}</div></div>
+        <div class="qpips">${pips}</div>
+      </div>
+      <div class="qlist">${rows}</div>
+      <div class="qdaily">
+        <div class="qdaily-head"><b>${I('sparkles')} Today&rsquo;s Challenge</b><span class="qday">${esc(dc.day)}</span></div>
+        <div class="qmut">${esc(dc.mutator.name)}</div>
+        <div class="qdesc">${esc(dc.mutator.desc)}</div>
+        <div class="qdaily-foot"><span class="qbest">${dcBest}</span><button class="primary qdaily-btn" data-act="daily-run">${I('swords')} Play Daily</button></div>
+      </div>`;
+  }
+  function openQuests() { openModal(questsHTML()); ui.modal = 'quests'; }
+
+  Object.assign(U, { autoGear, autoOn, maxSlots, HOWTO, refreshShop, heroPeekHTML, manualGear, gearPut, openGear, gearHero, gearDo, gearAuto, openScores, openProfile, openMyProfile, followText, achsHTML, avatarPickHTML, openShop, questsHTML, openQuests });
 })();

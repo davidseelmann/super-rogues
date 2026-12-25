@@ -21,7 +21,7 @@
     const seq = Run.pveSeq(U.run), n = seq.length, step = Math.max(0, Math.min(n - 1, U.run.step)), today = roadToday(), opts = U.run.opts || [];
     const compact = isCompactMobile(), row = compact ? 46 : ROAD.row, firstGap = compact ? 76 : ROAD.firstGap, tokGap = compact ? 28 : ROAD.tokGap;
     const ahead = Math.max(0, n - 2 - step), todayTop = ROAD.top + firstGap + ahead * row, H = todayTop + today + 38 + step * row + ROAD.bottom;
-    const yOf = i => i > step ? todayTop - firstGap - (i - step - 1) * row : i === step ? todayTop + today / 2 : todayTop + today + 38 + (step - 1 - i) * row;
+    const yOf = i => i > step ? todayTop - firstGap - (i - step - 1) * row - (i === n - 1 ? 18 : 0) : i === step ? todayTop + today / 2 : todayTop + today + 38 + (step - 1 - i) * row;
     const xOf = i => i === n - 1 ? 50 : Math.round(50 + 26 * Math.sin(i * 1.05 + 0.6));
     let fn = 0, bn = 0;
     const info = seq.map((t, i) => {
@@ -52,10 +52,11 @@
       const st = d.i < step ? 'done' : 'next', x = xOf(d.i), y = yOf(d.i), dist = d.i - step, far = nextBoss && d.i > nextBoss.i && d.kind !== 'final';
       const zscale = st === 'done' ? 0.85 : dist <= 1 ? 1 : dist === 2 ? 0.92 : dist === 3 ? 0.84 : 0.78;
       const nc = d.kind === 'boss' ? '#f43f5e' : d.kind === 'final' ? '#fbbf24' : d.kind === 'fight' ? '#818cf8' : '#10b981';
-      const left = x > 55, label = st === 'done' ? '' : `<span class="rl ${left ? 'lft' : 'rgt'}" style="--room:${left ? x : 100 - x}"><b>Day ${d.i + 1}</b> <span class="rl-dot">•</span> ${what(d)}</span>`;
+      const left = d.kind === 'final' ? true : x > 55;
+      const label = st === 'done' ? '' : `<span class="rl ${left ? 'lft' : 'rgt'}" style="--room:${left ? x : 100 - x}"><b>Day ${d.i + 1}</b> <span class="rl-dot">•</span> ${what(d)}</span>`;
       return `<span class="rn ${d.kind} ${st} ${far ? 'far' : ''}" style="left:${x}%;top:${y}px;--nc:${nc};--zscale:${zscale}" title="Day ${d.i + 1}">${d.kind === 'final' ? '<span class="castle" aria-hidden="true"></span>' : ''}<span class="ri">${st === 'done' ? '✓' : icon(d)}</span>${label}</span>`;
     }).join('');
-    const t = seq[step], title = U.run.result === 'clear' ? '🏰 Gauntlet shop • Gear up' : t === 'B' ? 'Boss blocks the way' : t === 'S' ? 'One last shop' : 'Choose your path';
+    const t = seq[step], title = U.run.result === 'clear' ? 'Gauntlet shop • Gear up' : t === 'B' ? 'Boss blocks the way' : t === 'S' ? 'One last shop' : 'Choose your path';
     const leader = U.run.heroes[0];
     const rdayTitle = U.run.result === 'clear' ? '' : `<b>Day ${step + 1}/${n}</b> <span class="rib-dot">•</span> `;
     const tokLabel = U.run.result === 'clear' ? 'Gauntlet' : step === 0 ? 'Start' : `Day ${step + 1}`;
@@ -115,7 +116,7 @@
     const bagLen = (U.run.bag || []).length;
     const relics = (U.run.relics || []).filter(id => RELIC[id]);
     const showRel = relics.slice(0, 2);
-    const subText = bagLen ? `🎒 ${bagLen} to equip` : heroes.length < maxTeam ? 'Recruit at Shop' : 'Heroes';
+    const subText = bagLen ? `${bagLen} to equip` : (heroes.length < maxTeam && (U.run.recruits || 0) < CFG.freeRecruits) ? 'Free recruit soon' : heroes.length < maxTeam ? 'Recruit at Shop' : 'Heroes';
     return `<div class="mstrip squad-dock"><span class="dock-tab" aria-hidden="true">Squad Dock</span><button class="mteam" data-act="team" aria-label="Team"><span class="dock-slots">${slots.join('')}</span><span class="dock-meta"><span class="dock-count"><b>Squad:</b> ${heroes.length}/${maxTeam}</span><span class="dock-sub ${bagLen ? 'is-bag' : ''}">${subText}</span></span></button>${relics.length ? `<span class="mrel">${showRel.map(id => `<button class="relicbtn" data-act="relic-info" data-arg="${id}" aria-label="${esc(RELIC[id].name)}">${ico('relic', id, 24)}</button>`).join('')}${relics.length > 2 ? `<button class="mmore" data-act="team" aria-label="More powers">+${relics.length - 2}</button>` : ''}</span>` : ''}</div>`;
   }
   function trackHTML() {
@@ -160,9 +161,11 @@
       const cta = `${COIN_SVG}<span>+${o.gold} Gold</span>`;
       if (o.diff === 'boss') {
         const b = o.enemies.map(e => B.BOSSES[e.key]).find(Boolean);
+        const seq = Run.pveSeq(U.run);
+        const isLastBoss = U.run.step >= seq.lastIndexOf('B');
         const bossPills = [
           { html: `${o.enemies.length} ${o.enemies.length > 1 ? 'Enemies' : 'Enemy'} • ${b.range > 1 ? 'Ranged Boss' : 'Melee Boss'}`, tone: 'danger' },
-          { html: '★ Unlocks Boss Path', tone: 'bounty' },
+          { html: isLastBoss ? '★ Boss Path + Gauntlet' : '★ Unlocks Boss Path', tone: 'bounty' },
         ];
         return posterHTML(i, 'boss', `<span class="rays"></span><span class="mobs m1 bigmob"><span class="mob">${img(b.key, 88, 'por')}</span></span>`, esc(b.name), `<span class="small">${fmt(String(b.desc).split(/(?<=[.!?])\s/)[0])}</span>`, bossPills, cta, I('skull').repeat(4));
       }
@@ -170,8 +173,9 @@
       const minGold = fightOpts.length ? Math.min(...fightOpts.map(x => x.gold || 0)) : (o.gold || 0);
       const bonus = (o.gold || 0) - minGold;
       const pill1 = { html: esc(fightTrait(o.enemies)), tone: '' };
+      const sameRoster = fightOpts.length >= 2 && fightOpts.every(x => x.enemies.map(e => e.key).sort().join() === o.enemies.map(e => e.key).sort().join());
       const pill2 = o.diff === 'easy' ? { html: 'Low Threat', tone: 'safe' }
-        : bonus > 0 ? { html: `🔥 +${bonus} Bonus Gold`, tone: 'bounty' }
+        : bonus > 0 ? { html: sameRoster ? `🔥 +${bonus} Gold · Tougher` : `🔥 +${bonus} Bonus Gold`, tone: 'bounty' }
         : o.diff === 'medium' ? { html: 'Balanced Threat', tone: 'warn' }
         : { html: 'High Threat', tone: 'danger' };
       const titleHTML = `<span class="bt-acc">${esc(B.DIFF[o.diff].name)}</span> Fight`;
@@ -192,7 +196,7 @@
         ? [{ html: 'Weapons & Armor', tone: 'info' }, o.final ? { html: '🔥 Final Prep', tone: 'bounty' } : U.run.bag.length ? { html: `🎒 ${U.run.bag.length} in Bag`, tone: 'safe' } : { html: 'Upgrade Loadout', tone: '' }]
         : [{ html: 'Team-Wide Buffs', tone: 'info' }, o.final ? { html: '🔥 Final Prep', tone: 'bounty' } : { html: `${U.run.relics.length} Active ${U.run.relics.length === 1 ? 'Power' : 'Powers'}`, tone: '' }];
       const badge = o.final ? 'Last Shop' : o.kind === 'heroShop' ? 'Recruit' : o.kind === 'itemShop' ? 'Armory' : 'Relics';
-      return posterHTML(i, 'shop', scene, SHOP_NAME[o.kind], `<span class="small">${SHOP_DESC[o.kind]}</span>`, pills, '<span>🛒 Enter Shop</span>', badge);
+      return posterHTML(i, 'shop', scene, SHOP_NAME[o.kind], `<span class="small">${SHOP_DESC[o.kind]}</span>`, pills, `<span>${I('cart')} Enter Shop</span>`, badge);
     }
     if (o.type === 'duel') {
       if (!o.opp) return `<button class="banner v2 b-duel wait" disabled><span class="scene"><span class="rays"></span><span class="evbig">${I('ghost')}</span></span><span class="card-head"><span class="bt">Duel</span><span class="bd"><span class="small">Looking for an opponent…</span></span></span><span class="card-pills"><span class="tpill">Matchmaking…</span></span><span class="card-action-btn is-wait">⏳ Searching…</span></button>`;
@@ -202,7 +206,7 @@
         { html: `${I('swords')} ${lab.text}`, tone: lab.tone === 'easy' ? 'safe' : lab.tone === 'hard' ? 'danger' : 'warn' },
         { html: `Power ${th} vs ${mine}`, tone: '' },
       ];
-      return posterHTML(i, 'duel', `<span class="rays"></span>${faces}`, `Duel: ${esc(o.opp.name)}`, `<span class="small">Steal a hero, item or power.</span>`, duelPills, '<span>⚔️ Start Duel</span>', 'PvP');
+      return posterHTML(i, 'duel', `<span class="rays"></span>${faces}`, `Duel: ${esc(o.opp.name)}`, `<span class="small">Steal a hero, item or power.</span>`, duelPills, `<span>${I('swords')} Start Duel</span>`, 'PvP');
     }
     if (o.type === 'event') {
       const e = EVENT[o.id];
@@ -213,7 +217,7 @@
         : matchedReq ? { html: '✨ Hero Bonus Ready', tone: 'safe' }
         : hasFight ? { html: 'High Risk • Loot', tone: 'warn' }
         : { html: 'Mystery Encounter', tone: 'rare' };
-      return posterHTML(i, 'event' + (e.rar === 'rare' ? ' b-rare' : ''), `<span class="rays"></span><span class="ev-orb"><span class="evbig">${evIcon(o.id)}</span></span>`, esc(e.name), `<span class="small">${esc(e.text)}</span>`, [{ html: p1, tone: 'rare' }, p2], '<span>🎲 Open Event</span>', EV_RAR[e.rar] || 'Event');
+      return posterHTML(i, 'event' + (e.rar === 'rare' ? ' b-rare' : ''), `<span class="rays"></span><span class="ev-orb"><span class="evbig">${evIcon(o.id)}</span></span>`, esc(e.name), `<span class="small">${esc(e.text)}</span>`, [{ html: p1, tone: 'rare' }, p2], `<span>${I('dice')} Open Event</span>`, EV_RAR[e.rar] || 'Event');
     }
     return '';
   }
@@ -330,13 +334,16 @@
   // subdued"): each power gets up to two playstyle tags read from what it does, and the path is a tree (two branches a
   // level; the ones you took in gold, today's pair glowing, later ones dim) with a fork from the branch you took
   const STYLE = [['Summon', 'ghost', /skeleton|turret|clone|summon|decoy|\bbees?\b|spawn|minion/i], ['Heal', 'heart', /heal|lifesteal|regenerat|revive|rises/i],
-    ['Control', 'lock', /stun|root|slow|freez|taunt|blind|pull|push|knock|silence|hypno|charm|fear|longer/i], ['Tank', 'shield', /defense|max health|shield|invulnerab|untargetable|less damage|damage taken/i],
+    ['Control', 'cc', /stun|root|slow|freez|taunt|blind|pull|push|knock|silence|hypno|charm|fear|longer/i], ['Tank', 'shield', /(?<!shreds?\s|melts?\s|ignores?\s|\d+%?\s*of\s)\bdefense\b|max health|shield|invulnerab|untargetable|less damage|damage taken/i],
     ['Area', 'swords', /radius|every enemy|all enemies|adjacent|within \d+ hex|group|bounce|chain|splash|nearby|around|more enemies|more targets|\d+ targets/i],
-    ['Speed', 'bolt', /attack speed|move speed|faster|sooner|dodge|blink|dash|energy|cooldown|twice|range/i], ['Damage', 'sword', /damage|crit|execut|burn|poison|bleed|\battack\b|\bmagic\b|strike|kill|double|\d+% more|more (?:knives|flasks|shots|arrows)/i]];
-  const specTags = sp => { const t = STYLE.filter(x => x[2].test(sp.desc)).slice(0, 2); return (t.length ? t : [['Upgrade', 'star']]).map(([n, ic]) => `<span class="ptag pt-${n.toLowerCase()}">${I(ic)}${n}</span>`).join(''); };
+    ['Speed', 'bolt', /attack speed|move speed|faster|sooner|dodge|blink|dash|energy|cooldown|twice|range/i], ['Damage', 'sword', /damage|crit|execut|burn|poison|bleed|shred|melt|\battack\b|\bmagic\b|strike|kill|double|\d+% more|more (?:knives|flasks|shots|arrows)/i]];
+  const specTags = sp => { const t = STYLE.filter(x => x[2].test(sp.desc) && !(x[0] === 'Tank' && /(?:shreds?|melts?|ignores?)\s+.*defense/i.test(sp.desc))).slice(0, 2); return (t.length ? t : [['Upgrade', 'star']]).map(([n, ic]) => `<span class="ptag pt-${n.toLowerCase()}">${I(ic)}${n}</span>`).join(''); };
   function levelHTML() {
     const p = U.run.pending[0], h = U.run.heroes.find(x => x.uid === p.uid), d = HEROES[h.key];
     const pair = d.specs[p.lvl - 2];
+    const g = d.grow || 1;
+    const defGrow = (B.ROLE_DEF_GROW && B.ROLE_DEF_GROW[d.role]) || 4;
+    const hpPct = Math.round(15 * g), atkPct = Math.round(15 * g), apAdd = Math.round((d.ap || 100) * 0.2 * g);
     // a big splash, what the level gives, the two choices as big cards and the whole specialization path
     const side = k => { const id = h.specs[k]; return id == null ? -1 : d.specs[k].findIndex(sp => sp.id === id); };
     const path = d.specs.map((pr, k) => {
@@ -346,7 +353,7 @@
     }).join('');
     return `<section class="levelup"><h2 class="sc headline win">Level up!</h2>
       <div class="luhero"><img class="lufull" src="${por(h.key, 104, true)}" alt=""><div><b class="luname">${esc(d.name)}</b><span class="lulv">Lv ${p.lvl - 1} → <b>Lv ${p.lvl}</b></span>
-        <p class="small lugain" title="+15% Health and Attack, +30 Magic, +4 Defense">${I('up')} Stronger in every way${p.lvl >= 3 ? `<br><b class="kw-gold">${I('bag')} +1 item slot</b>` : ''}</p></div></div>
+        <p class="small lugain" title="+${hpPct}% Health, +${atkPct}% Attack, +${apAdd} Magic, +${defGrow} Defense">${I('up')} +${hpPct}% Health &amp; Attack · +${apAdd} Magic · +${defGrow} Def${p.lvl >= 3 ? `<br><b class="kw-gold">${I('bag')} +1 item slot</b>` : ''}</p></div></div>
       <h3>Pick a new power</h3>
       <div class="opts spec2">${pair.map((sp, i) => `<button class="card opt" data-act="spec" data-arg="${i}" title="${esc(sp.desc)}"><div class="ptags">${specTags(sp)}</div><div class="ctitle spec">${esc(sp.name)}</div><div class="small">${fmt(U.plainAb(sp.desc))}</div></button>`).join('')}</div>
       <div class="sp-path tree"><div class="bph"><b>Power path</b><span class="dim small">one of two at each level</span></div>${path}</div></section>`;

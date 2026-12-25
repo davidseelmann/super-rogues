@@ -3,7 +3,7 @@
   const { Run, Sim, Render, Net, HEROES, ITEM, RELIC, EVENT, CFG } = B;
   const U = B._ui;
   const { $, acct, I, streakOf, flameHTML, ui, lvlNow, esc, img, nextUnlock, unlockName, fmt, chips, scaleTag, store, ico, por, sfx, NODE_ICON, emblem, SHOP_NAME, SHOP_DESC, evIcon, EV_RAR, hName, render, MOB_ABIL, toast, save, hasPerk, plink, TIER_COLOR, leagueName, leagueProgress, heartsHTML, myName, pid, isDefaultName, itemTag, shopSynergyTag, setInfo, RANK, xpPanelHTML, pct, unlockTip, unlockPic, KIND_NAME, xpChips, XP_ICON, refCode, setElo, logGameXp, setAcct, avatarHTML, DOLL, openModal, header, scalingHTML, crowns, unlockInfo, loadAcct, avKey, closeModal, ACCT, SAVE, applySkin, scaleParts } = U;
-  const APP_VER = 'v1.22';
+  const APP_VER = 'v1.23';
   const logoHTML = () => `<h1 class="logo-big" aria-label="Super Rogues">${B.UI ? B.UI.mark('lg') : ''}<span class="wm"><span class="w1">Super</span><span class="w2">${[...'ROGUES'].map((c, k) => `<i style="--k:${k}">${c}</i>`).join('')}</span></span></h1>`;
   function squadKeys() {
     const out = [];
@@ -18,11 +18,13 @@
   function titleHTML() {
     const has = U.run && U.run.phase !== 'over' && U.run.phase !== 'start';
     const canShop = (acct.crowns | 0) >= 30;
-    const hasRewards = (acct.axp | 0) > 0;
     const stk = acct.account ? streakOf() : 0;
-    const dq = U.dailyQuest ? U.dailyQuest() : { wins: 0, goal: 3 };
-    const qDone = dq.wins >= dq.goal;
-    const qPct = Math.min(100, Math.round(100 * dq.wins / Math.max(1, dq.goal)));
+    const dq = U.dailyQuest ? U.dailyQuest() : { wins: 0, goal: 3, items: [], claimableCount: 0, doneCount: 0 };
+    const nextQ = (dq.items && dq.items.find(x => x.ready)) || (dq.items && dq.items.find(x => !x.claimed)) || { desc: `Win ${dq.goal} battles`, cur: dq.wins, goal: dq.goal };
+    const qReady = (dq.claimableCount | 0) > 0;
+    const qAllDone = dq.items && dq.items.length > 0 && dq.claimedCount >= dq.items.length && !dq.streakReady;
+    const qPct = Math.min(100, Math.round(100 * (nextQ.cur || 0) / Math.max(1, nextQ.goal || 1)));
+    const qSub = qReady ? `Claim reward${dq.claimableCount > 1 ? 's (' + dq.claimableCount + ')' : '!'}` : qAllDone ? 'All done today!' : `${nextQ.desc} [${Math.min(nextQ.cur || 0, nextQ.goal || 1)}/${nextQ.goal || 1}]`;
     if (B.SpriteManager && B.SpriteManager.preload) B.SpriteManager.preload(squadKeys());
     return `<section class="title home">
       <div class="menu-ambient" aria-hidden="true">
@@ -34,19 +36,19 @@
         <a href="#" class="pedestal-link" data-act="codex" aria-label="Inspect Heroes"><canvas id="trailer" aria-label="Your heroes standing on a floating hex island"></canvas></a>
       </div>
       <div class="stack">
-        <div class="playstk ${stk > 0 ? 'hot' : 'cold'}" aria-label="Win streak ${stk}"><span class="pstk-fire">🔥</span><b>WIN STREAK: ${stk}</b></div>
+        <div class="playstk ${stk > 0 ? 'hot' : 'cold'}" aria-label="Win streak ${stk}"><span class="pstk-fire">${I('flame')}</span><b>WIN STREAK: ${stk}</b></div>
         ${has ? `<button class="primary big cta" data-act="continue-run"><span>${I('play')} Continue</span><small>${U.run.phase === 'gauntlet' ? 'Final fight' : 'Day ' + (Math.max(0, U.run.step) + 1) + '/' + Run.pveSeq(U.run).length} · ${U.run.heroes.length} hero${U.run.heroes.length === 1 ? '' : 'es'} · ${U.run.gold} gold</small></button>
         <button class="giveup" data-act="give-up">${I('flag')} Give up</button>`
         : `<button class="primary big cta play" data-act="new-run"><span>${I('play')} Play</span></button>`}
-        <a href="#" class="quest-pill ${qDone ? 'done' : ''}" data-act="player-tab" aria-label="Daily Quest: Win ${dq.goal} battles, ${dq.wins} of ${dq.goal}">
-          <span class="qp-body"><b>Daily Quest</b><small>${qDone ? 'Complete!' : `Win ${dq.goal} battles`} [${Math.min(dq.wins, dq.goal)}/${dq.goal}]</small><span class="qp-bar"><i style="width:${qPct}%"></i></span></span>
+        <a href="#" class="quest-pill ${qReady ? 'done claimable' : qAllDone ? 'done' : ''}" data-act="quests" aria-label="Daily Quests: ${esc(qSub)}">
+          <span class="qp-body"><b>${qReady ? 'Quest Ready!' : 'Daily Quests'}</b><small>${esc(qSub)}</small><span class="qp-bar"><i style="width:${qReady || qAllDone ? 100 : qPct}%"></i></span></span>
           <span class="qp-chest">${I('chest')}</span>
         </a>
       </div>
       <div class="dockwrap">
         <nav class="homedock" aria-label="Quick navigation">
           <a href="#" class="dockitem" data-act="codex"><span class="di-ico">${I('user')}</span><b>Heroes</b></a>
-          <a href="#" class="dockitem" data-act="player-tab"><span class="di-ico">${I('star')}${hasRewards ? '<span class="pip red">!</span>' : ''}</span><b>Rewards</b></a>
+          <a href="#" class="dockitem" data-act="quests"><span class="di-ico">${I('calendar')}${qReady ? '<span class="pip red">!</span>' : ''}</span><b>Quests</b></a>
           <a href="#" class="dockitem" data-act="shop"><span class="di-ico">${I('crown')}${canShop ? '<span class="pip gold">!</span>' : ''}</span><b>Shop</b></a>
           <a href="#" class="dockitem" data-act="scores"><span class="di-ico">${I('trophy')}</span><b>Ranks</b></a>
         </nav>
@@ -55,11 +57,11 @@
     </section>`;
   }
   const CODEX_TABS = [
-    ['tank', '🛡 Tank', ['Tank']],
-    ['melee', '⚔ Melee', ['Fighter', 'Assassin']],
-    ['magic', '✨ Magic', ['Mage', 'Summoner']],
-    ['ranged', '🏹 Ranged', ['Ranger', 'Controller']],
-    ['aid', '💚 Aid', ['Support', 'Healer']]
+    ['tank', 'Tank', ['Tank']],
+    ['melee', 'Melee', ['Fighter', 'Assassin']],
+    ['magic', 'Magic', ['Mage', 'Summoner']],
+    ['ranged', 'Ranged', ['Ranger', 'Controller']],
+    ['aid', 'Aid', ['Support', 'Healer']]
   ];
   function codexHTML() {
     const tab = ui.codexTab || 'tank', entry = CODEX_TABS.find(t => t[0] === tab) || CODEX_TABS[0];
@@ -75,27 +77,32 @@
         const h = HEROES[k], lck = lockedSet.has(k), ulv = unlockLv[k] || 2;
         const isWon = wonList.includes(k);
         const displayName = lck ? '???' : esc(h.name);
-        const displayRole = lck ? 'Locked' : esc(h.role);
+        const displaySub = lck ? 'Locked' : ((h.range || 1) > 1 ? 'Ranged' : 'Melee');
         return `<button class="cxh ${lck ? 'locked silhouette' : ''} ${isWon ? 'gold-master' : ''}" data-act="${lck ? 'codex-locked-tip' : 'hero-peek'}" data-arg="${lck ? ulv : k}" style="--hc:${lck ? '#444' : h.color}">
-          <span class="cxp">${img(k, 44, 'por')}${isWon ? '<span class="crown-badge" title="Champion: Won a run with this hero!">👑</span>' : ''}${lck ? `<i class="cxlk">🔒 Lv ${ulv}</i>` : ''}</span>
+          <span class="cxp">${img(k, 44, 'por')}${isWon ? '<span class="crown-badge" title="Champion: Won a run with this hero!">👑</span>' : ''}${lck ? `<i class="cxlk">${I('lock')} Lv ${ulv}</i>` : ''}</span>
           <b>${displayName}</b>
-          <small>${displayRole}</small>
+          <small>${displaySub}</small>
         </button>`;
       }).join('')}</div>`;
   }
   function homeMenuHTML() {
-    const L = B.levelProgress(acct.axp || 0), u = nextUnlock(L.lvl), on = B.Sfx && B.Sfx.on;
+    const L = B.levelProgress(acct.axp || 0), u = nextUnlock(L.lvl), on = B.Sfx && B.Sfx.on, mOn = B.Sfx && B.Sfx.musicOn, hOn = B.Sfx && B.Sfx.hapticsOn;
     const row = (act, icon, t, s) => `<button class="mrow" data-act="${act}">${I(icon)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${I('arrow', 'chev')}</button>`;
     return `<div class="shead"><b>Menu</b><button data-act="close" aria-label="Close">✕</button></div><div class="mlist">
       <div class="mpair"><button class="mrow sub" data-act="howto">${I('help')}<span><b>How to play</b></span></button><button class="mrow sub" data-act="codex">${I('user')}<span><b>Heroes</b></span></button></div>
       <div class="msep"></div>
+      ${row('quests', 'calendar', 'Daily Quests & Challenge', 'Earn Crowns, XP & streak chest')}
       ${row('player-tab', 'star', 'Level ' + L.lvl + ' rewards', u ? 'Next: ' + esc(unlockName(u)) + ' at level ' + u.lvl : 'Every reward unlocked')}
       ${row('my-profile', 'user', 'Profile', esc(acct.account && acct.name ? acct.name : 'You'))}
       ${row('shop', 'crown', 'Crown Shop', (acct.crowns | 0) + ' crown' + ((acct.crowns | 0) === 1 ? '' : 's'))}
       ${row('scores', 'trophy', 'Ladder', 'Top players and leagues')}
       <div class="mpair"><button class="mrow sub" data-act="stats">${I('chart')}<span><b>Balance stats</b></span></button><button class="mrow sub" data-act="tutorial">${I('help')}<span><b>Tutorial: ${U.guideOn() ? 'On' : 'Off'}</b></span></button></div>
       <div class="msep"></div>
-      ${row('sound', on ? 'sound' : 'mute', 'Sound', on ? 'On' : 'Off')}
+      <div class="mpair">
+        <button class="mrow sub" data-act="sound">${I(on ? 'sound' : 'mute')}<span><b>SFX: ${on ? 'On' : 'Off'}</b></span></button>
+        <button class="mrow sub" data-act="music">${I('music')}<span><b>Music: ${mOn ? 'On' : 'Off'}</b></span></button>
+      </div>
+      ${row('haptics', 'vibe', 'Haptics', hOn ? 'On' : 'Off')}
       <div class="mver">Super Rogues · ${APP_VER}</div></div>`;
   }
   // the Squad Pedestal Diorama: 7-hex floating cluster showcasing the player's squad idle-animating smoothly
@@ -119,9 +126,20 @@
   // mechanics ... hide complexity behind taps"): quick views (start, shops) say what an ability does without the
   // "90% Magic" formulas; the hero card in Team keeps every number
   const ABTOK = '\\d+(?:\\.\\d+)?% (?:Attack|Magic)(?: \\+ \\d+(?:\\.\\d+)?% (?:Attack|Magic))?';
-  const AB_RX = [[/, each with [^.;]*? as attack/g, ''], [new RegExp(`(heal(?:s|ing)?(?: \\()?)(?: for)? ?${ABTOK} ?`, 'g'), '$1 '],
-    [new RegExp(` (?:for|of) ${ABTOK}(?! (?:as |physical|magic|true|damage|\\+))`, 'g'), ''], [new RegExp(`(?:an extra )?${ABTOK} (?:as )?(?=(?:physical|magic|true|damage)\\b)`, 'g'), m => /^an extra/.test(m) ? 'extra ' : ''],
-    [new RegExp(ABTOK, 'g'), 'damage'], [/\s+([.,;)])/g, '$1'], [/\(\s+/g, '('], [/\s{2,}/g, ' ']];
+  const AB_RX = [
+    [/, each with [^.;]*? as attack/g, ''],
+    [new RegExp(`\\+${ABTOK} (?:as )?(?=(?:bonus |extra )?(?:physical|magic|true|damage)\\b)`, 'g'), ''],
+    [new RegExp(`\\+${ABTOK}(?! (?:as |physical|magic|true|damage|\\+))`, 'g'), 'bonus'],
+    [new RegExp(`(heal(?:s|ing)?(?: \\()?)(?: for)? ?${ABTOK} ?`, 'g'), '$1 '],
+    [new RegExp(` (?:for|of) ${ABTOK}(?! (?:as |physical|magic|true|damage|\\+))`, 'g'), ''],
+    [new RegExp(`(?:an extra )?${ABTOK} (?:as )?(?=(?:physical|magic|true|damage)\\b)`, 'g'), m => /^an extra/.test(m) ? 'extra ' : ''],
+    [new RegExp(ABTOK, 'g'), 'damage'],
+    [/\+\s*damage\b/gi, 'bonus damage'],
+    [/\bdeal\s+bonus\s+as\s+bonus\b/gi, 'deal bonus'],
+    [/\s+([.,;)])/g, '$1'],
+    [/\(\s+/g, '('],
+    [/\s{2,}/g, ' '],
+  ];
   const plainAb = s => AB_RX.reduce((t, [rx, to]) => t.replace(rx, to), String(s || '')).trim();
   function abilHTML(h, plain) {
     const d = plain ? plainAb(h.abDesc) : String(h.abDesc || '');
@@ -213,8 +231,8 @@
     let f = ui.startPick[0] && offer.includes(ui.startPick[0]) ? ui.startPick[0] : (offer[1] || offer[0] || null);
     if (f && ui.startPick[0] !== f) { ui.startPick = [f]; ui.focus = f; }
     const headHTML = `${stepsHTML(1, relics.length > 0)}<h2 class="sc">Pick your first hero</h2>`;
-    const lockedCount = (U.run.locked || []).length;
-    const lockHTML = lockedCount ? `<div class="draft-lock">🔒 ${lockedCount} more hero${lockedCount === 1 ? '' : 'es'} unlock as you play</div>` : '';
+    const lockedCount = (U.run.locked || []).filter(id => HEROES[id]).length;
+    const lockHTML = lockedCount ? `<div class="draft-lock">${I('lock')} ${lockedCount} more hero${lockedCount === 1 ? '' : 'es'} unlock as you play</div>` : '';
     return draftStageHTML({ offer, sel: f, pickAct: 'start-pick', goAct: 'start-next', randAct: 'start-random', headHTML, lockHTML, dealCls: dealIn(1), isRecruit: false });
   }
 

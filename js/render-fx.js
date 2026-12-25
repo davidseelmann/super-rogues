@@ -266,7 +266,7 @@
         let textColor = f.color;
         if (f.k === 'num') {
           if (nk === 'crit') textColor = '#fde047';
-          else if (u && u.side === 0) textColor = '#ef4444';
+          else if (u && u.side === 0) textColor = '#ff8093';
           else if (nk === 'heal') textColor = '#4ade80';
           else textColor = '#ffffff';
         }
@@ -681,15 +681,24 @@
     const { ctx, size } = v, keep = [];
     for (const c of S.calls) {
       c.t += dt; if (c.t > (c.big ? 1.5 : 1.1)) continue; keep.push(c);
-      const u = W.byId[c.id]; if (!u) continue;
-      const p = unitPos(v, W, u, T), k = c.t / (c.big ? 1.5 : 1.1), pop = c.t < 0.12 ? 0.7 + c.t / 0.12 * (c.big ? 0.8 : 0.45) : (c.big ? 1.5 : 1.15) - Math.min(c.big ? 0.4 : 0.15, (c.t - 0.12));
-      const rawCy = p.y - size * 2.6 - k * size * 0.4, cy = v.desk ? rawCy : Math.max(26, rawCy);
-      ctx.save(); ctx.globalAlpha = k < 0.75 ? 1 : (1 - k) / 0.25; ctx.translate(p.x, cy); ctx.scale(pop, pop);
-      ctx.font = '700 ' + Math.round(size * (c.big ? 0.8 : 0.62)) + "px 'Fredoka', 'Inter', system-ui, sans-serif"; ctx.textAlign = 'center';
-      ctx.lineJoin = 'round'; ctx.lineWidth = 11; ctx.strokeStyle = c.col; ctx.globalAlpha *= 0.35; ctx.strokeText(TT(c.text).toUpperCase(), 0, 0); ctx.globalAlpha /= 0.35;
-      ctx.lineWidth = 4.5; ctx.strokeStyle = '#000'; ctx.strokeText(TT(c.text).toUpperCase(), 0, 0); ctx.fillStyle = c.col; ctx.fillText(TT(c.text).toUpperCase(), 0, 0);
-      ctx.restore();
     }
+    keep.forEach((c, idx) => {
+      const u = W.byId[c.id]; if (!u) return;
+      const p = unitPos(v, W, u, T), k = c.t / (c.big ? 1.5 : 1.1), pop = c.t < 0.12 ? 0.7 + c.t / 0.12 * (c.big ? 0.7 : 0.4) : (c.big ? 1.4 : 1.1) - Math.min(c.big ? 0.35 : 0.15, (c.t - 0.12));
+      const fs = Math.round(size * (c.big ? 0.74 : 0.58));
+      const label = TT(c.text).toUpperCase();
+      ctx.save();
+      ctx.font = '700 ' + fs + "px 'Fredoka', 'Inter', system-ui, sans-serif";
+      const halfW = ctx.measureText(label).width * pop * 0.5;
+      const cx = Math.max(halfW + 10, Math.min(v.w - halfW - 10, p.x));
+      const rawCy = p.y - size * 2.5 - k * size * 0.38 - idx * size * 0.72;
+      const cy = v.desk ? Math.max(28, rawCy) : Math.max(28, Math.min(v.h - 18, rawCy));
+      ctx.globalAlpha = k < 0.75 ? 1 : (1 - k) / 0.25; ctx.translate(cx, cy); ctx.scale(pop, pop);
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = c.col; ctx.globalAlpha *= 0.35; ctx.strokeText(label, 0, 0); ctx.globalAlpha /= 0.35;
+      ctx.lineWidth = 4.5; ctx.strokeStyle = '#000'; ctx.strokeText(label, 0, 0); ctx.fillStyle = c.col; ctx.fillText(label, 0, 0);
+      ctx.restore();
+    });
     S.calls = keep;
   }
   function bossBar(v, W) {

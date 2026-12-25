@@ -197,7 +197,11 @@
   // badges, live damage with the leader crowned) and the enemy roster with its own HP bars and a count of who is left.
   // the speed pills, also on the deploy
   // screen (on the sky of the board); the Skip button only in PvE fights
-  const speedPills = (skip, cls = '') => `<div class="speed ${cls}">${[1, 2, 4].map(x => `<button class="${ui.speed === x ? 'on' : ''}" data-act="speed" data-arg="${x}">${x}×</button>`).join('')}${!skip ? '' : hasPerk('skip') ? '<button class="skip" data-act="skip" aria-label="Skip">⏭</button>' : '<button class="skip locked" data-act="skip" aria-label="Skip (Crown Shop)">⏭🔒</button>'}</div>`;
+  const speedPills = (skip, cls = '') => {
+    const paused = !!(U.battle && U.battle.paused);
+    const pauseBtn = U.battle ? `<button class="pausebtn ${paused ? 'on' : ''}" data-act="pause" aria-label="${paused ? 'Resume' : 'Pause'} battle" title="${paused ? 'Resume' : 'Pause'}">${I(paused ? 'play' : 'pause')}</button>` : '';
+    return `<div class="speed ${cls}">${pauseBtn}${[1, 2, 4].map(x => `<button class="${ui.speed === x ? 'on' : ''}" data-act="speed" data-arg="${x}">${x}×</button>`).join('')}${!skip ? '' : hasPerk('skip') ? '<button class="skip" data-act="skip" aria-label="Skip">⏭</button>' : '<button class="skip locked" data-act="skip" aria-label="Skip (Crown Shop)">⏭🔒</button>'}</div>`;
+  };
   function battleHTML() {
     const desk = typeof document !== 'undefined' && document.body && document.body.classList.contains('desk');
     if (!desk) {
@@ -208,7 +212,7 @@
       const totalFoes = W ? W.units.filter(u => u.side === 1 && u.kind !== 'summon').length : 0;
       const slotHTML = boss
         ? bossBarHTML(boss)
-        : `<div class="mcombat-pill"><span class="mcombat-badge">⚔ COMBAT LIVE</span><span class="mcombat-sub" id="mcombat-sub">${!gau && f && f.mod ? fmt(U.modText(f.mod)) : `${totalFoes} ${totalFoes === 1 ? 'foe' : 'foes'} active`}</span></div>`;
+        : `<div class="mcombat-pill"><span class="mcombat-badge" id="mcombat-badge">⚔ COMBAT LIVE</span><span class="mcombat-sub" id="mcombat-sub">${!gau && f && f.mod ? fmt(U.modText(f.mod)) : `${totalFoes} ${totalFoes === 1 ? 'foe' : 'foes'} active`}</span></div>`;
       return `<section class="deploy battle m-battle">
         <div class="m-subhead hud"><div id="bhud" class="bhead hud-l"><b>${deployTitleHTML(gau, f)}</b><span class="clock">⏱ 0:00</span></div>
           ${U.tutSpeedOn() ? '<div class="tutspeed" aria-hidden="true">⬆ Tap here to speed up the fight!</div>' : ''}${speedPills(!(U.battle && U.battle.gau))}</div>
@@ -261,12 +265,16 @@
       }));
     }
     const dmg = dmgBy(W), vals = Object.values(dmg);
-    let top = 1, topHeal = 1;
+    let top = 1, topHeal = 1, mvpId = null, mvpDmg = 0;
     for (let i = 0; i < vals.length; i++) if (vals[i] > top) top = vals[i];
+    for (const c of el._cards) {
+      const dd = dmg[c.id] || 0;
+      if (dd > mvpDmg) { mvpDmg = dd; mvpId = c.id; }
+    }
     for (const u of W.units) if (u.side === 0 && (u.healDone || 0) > topHeal) topHeal = u.healDone;
     for (const c of el._cards) {
       const u = W.byId[c.id]; if (!u) continue;
-      const dead = !!u.dead, ready = !dead && u.maxMana > 0 && u.mana >= u.maxMana, castReady = !dead && u.maxMana > 0 && u.mana >= u.maxMana * 0.9, dd = dmg[u.id] || 0, hh = u.healDone || 0, mvp = dd > 0 && dd >= top;
+      const dead = !!u.dead, ready = !dead && u.maxMana > 0 && u.mana >= u.maxMana, castReady = !dead && u.maxMana > 0 && u.mana >= u.maxMana * 0.9, dd = dmg[u.id] || 0, hh = u.healDone || 0, mvp = mvpDmg > 0 && String(c.id) === String(mvpId);
       const sh = u.shield > 0 && u.shieldU > W.t ? Math.round(u.shield) : 0;
       if (c.dead !== dead) { c.dead = dead; c.el.classList.toggle('dead', dead); }
       if (c.ready !== ready) { c.ready = ready; c.el.classList.toggle('ready', ready); }
@@ -521,14 +529,31 @@
   async function celebrate(r) {
     if (r.fx) return;
     const fx = r.fx = {}, J = B.Juice, live = () => ui.result === r && U.screen === 'result';
-    if (!J || J.reduced() || !r.win) { Object.assign(fx, { stars: r.stars || 0, gold: true, xp: true, done: true }); ui.goldHold = null; render(); return; }
-    // Clean, instant transition without stars loop or annoying delays
+    if (navigator.webdriver || !J || J.reduced() || !r.win) { Object.assign(fx, { stars: r.stars || 0, gold: true, xp: true, done: true }); ui.goldHold = null; render(); return; }
+    let skip = false;
+    const onSkip = () => { skip = true; };
+    document.addEventListener('pointerdown', onSkip, { once: true, passive: true });
     fx.stars = r.stars || 0;
-    fx.gold = true;
-    ui.goldHold = null;
-    fx.xp = true;
-    fx.done = true;
-    render();
+    try {
+      J.confettiAt('.rhead .headline', 42, { speed: 340 });
+      sfx('coin');
+      await J.wait(160);
+      if (!live()) return;
+      fx.gold = true;
+      ui.goldHold = null;
+      if (!skip) {
+        render();
+        await J.wait(180);
+      }
+      if (!live()) return;
+      fx.xp = true;
+      fx.done = true;
+      render();
+    } finally {
+      document.removeEventListener('pointerdown', onSkip);
+      Object.assign(fx, { gold: true, xp: true, done: true });
+      ui.goldHold = null;
+    }
   }
 
   // ---------------- gauntlet 
@@ -1005,7 +1030,7 @@
     // the steps go on below 1 (a computer without graphics acceleration), and the level found is kept for the next visits
     if (b.slow >= 30 && U.view && U.view.dpr > DPR_FLOOR + 0.01 && !document.hidden) { const nx = DPR_STEPS.find(x => x < U.view.dpr - 0.01 && x >= DPR_FLOOR - 0.01); if (nx) { b.slow = 0; b.dropped = true; Render.maxDpr = nx; store.set('balance.maxDpr2', nx); U.view = Render.setup(U.view.canvas, U.view.w); } }
     const TICK = 1000 / Sim.TPS;
-    if (!b.W.over && !(b.hold && now < b.hold)) {
+    if (!b.W.over && !b.paused && !(b.hold && now < b.hold)) {
       b.acc += dt * ui.speed * PACE;
       // Cap max catch-up steps per frame to 12 ticks (600ms) to prevent thermal spiral-of-death on mobile
       let n = 0;
@@ -1019,7 +1044,7 @@
     if (b.W.over && !b.overAt) { b.overAt = now; b.end = { win: b.W.winner === 0, k: 0 }; if (!b.endAt) b.endAt = now + 1800; sfx(b.end.win ? 'win' : 'lose'); }
     const T = b.W.over ? b.W.t + (now - b.overAt) / TICK * 0.3 : b.W.t + b.acc / TICK;
     if (b.end) b.end.k = (now - b.overAt) / 1600;
-    if (U.view) Render.draw(U.view, b.W, T, Object.assign({ infoId: ui.info, hoverHex: ui.hoverHex }, b.end ? { end: b.end } : b.hold && now < b.hold ? { still: true } : {}));   // standing tall during the countdown
+    if (U.view) Render.draw(U.view, b.W, T, Object.assign({ infoId: ui.info, hoverHex: ui.hoverHex }, b.end ? { end: b.end } : b.paused || (b.hold && now < b.hold) ? { still: true } : {}));   // standing tall during the countdown or pause
     const desk = document.body.classList.contains('desk');
     const hud = $('#bhud');
     if (hud) {
@@ -1032,7 +1057,8 @@
           : I('swords') + ' Fight')
         : deployTitleHTML(b.gau, U.run.cur);
       const toSd = CFG.suddenDeath - secs, clock = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-      const str = `<b>${title}</b><span class="clock ${toSd <= 0 ? 'sd' : toSd <= 10 ? 'warn' : ''}">⏱ ${clock}${toSd <= 0 ? ' · SUDDEN DEATH' : toSd <= 10 ? ' · sudden death in ' + toSd + 's' : ''}</span>`;
+      const sdTxt = toSd <= 0 ? (desk ? ' · SUDDEN DEATH' : ' · SD!') : toSd <= 10 ? (desk ? ' · sudden death in ' + toSd + 's' : ' · SD ' + toSd + 's') : '';
+      const str = `<b>${title}</b><span class="clock ${toSd <= 0 ? 'sd' : toSd <= 10 ? 'warn' : ''}">⏱ ${clock}${sdTxt}</span>`;
       if (str !== b.hudStr) { hud.innerHTML = str; b.hudStr = str; }
     }
     if ((b.frame = (b.frame || 0) + 1) % 6 === 0) {
@@ -1120,6 +1146,7 @@
     if (ui.result.win && (ui.result.gold || ui.result.bank)) ui.goldHold = U.run.gold - (ui.result.gold || 0) - (ui.result.bank || 0);   // the top bar waits for the coins to fly in
     if (bossKey) {  // the boss's own Elo (never the player's); shown with the Content Elo unlock
       const res = ui.result;
+      if (res.win && U.recordQuestProgress) U.recordQuestProgress('beat_boss', 1);
       Net.post('elo', { op: 'boss', pid: pid(), ref: refCode(), boss: bossKey, win: res.win }).then(r => { setAcct(r); logGameXp(r); if (r.boss) { res.bossElo = r.boss; if (ui.result === res && U.screen === 'result') render(); } }).catch(() => {});
     }
     save(); render(); window.scrollTo(0, 0);
@@ -1130,12 +1157,37 @@
     const R0 = ui.result || {};   // a run completed on the map has no result screen
     R0.pending = true; render();
     U.run.xpWait = true;   // the game's XP (fights won, the boss beaten) comes back with the answer
+    if (U.recordQuestProgress) U.recordQuestProgress('play_run', 1);
+    if (U.run.daily && U.recordDailyChallenge) U.recordDailyChallenge(Math.max(1, (U.run.step | 0) + 1), U.run.result === 'clear');
     const teamSnap = (U.run.lastFight && U.run.lastFight.team) || (U.run.heroes && Run.teamSnapshot(U.run)) || [];
     const relicsSnap = (U.run.lastFight && U.run.lastFight.relics) || (U.run.relics || []).slice();
     const snapData = { team: teamSnap, relics: relicsSnap };
     const pName = myName();
-    try { const r = await Net.post('elo', Object.assign({ op: U.run.result === 'clear' ? 'complete' : 'fail', pid: pid(), ref: refCode(), runId: U.run.seed, flog: U.run.flog, tele: U.run.tele || null, achs: Run.endAchs(U.run), game: { fights: Math.max(0, U.run.won - (U.run.duelsWon || 0)), duels: (U.run.trophies || []).filter(t => !t.final).length, lost: U.run.pvpLost || 0, lives: U.run.lives, bosses: U.run.fightNo > Run.bossFight(U.run, 1) ? 1 : 0, pve: !!U.run.reachedFinal, pvp: U.run.pvpLog || [] } }, snapData, pName ? { name: pName } : {})); setElo(r, true); logGameXp(r); U.run.lgEnd = r.lg || null; U.run.newAchs = Array.isArray(r.achs) ? r.achs.filter(id => B.ACH[id]) : []; Object.assign(R0, { lg: r.lg }); }
-    catch (e) { R0.error = e.message; U.run.xpErr = true; }
+    const game = { fights: Math.max(0, U.run.won - (U.run.duelsWon || 0)), duels: (U.run.trophies || []).filter(t => !t.final).length, lost: U.run.pvpLost || 0, lives: U.run.lives, bosses: U.run.fightNo > Run.bossFight(U.run, 1) ? 1 : 0, pve: !!U.run.reachedFinal, pvp: U.run.pvpLog || [] };
+    const payload = Object.assign({ op: U.run.result === 'clear' ? 'complete' : 'fail', pid: pid(), ref: refCode(), runId: U.run.seed, flog: U.run.flog, tele: U.run.tele || null, achs: Run.endAchs(U.run), game }, snapData, pName ? { name: pName } : {});
+    try { const r = await Net.post('elo', payload); setElo(r, true); logGameXp(r); U.run.lgEnd = r.lg || null; U.run.newAchs = Array.isArray(r.achs) ? r.achs.filter(id => B.ACH[id]) : []; Object.assign(R0, { lg: r.lg }); }
+    catch (e) {
+      R0.error = e.message;
+      // Offline-first fallback: award earned run XP locally & queue for background sync
+      if (U.queueOfflineRun) U.queueOfflineRun(payload);
+      const X = B.GAME_XP || { played: 6, fight: 5, boss: 15, reached: 18, maxFights: 14 };
+      const fights = Math.min(X.maxFights, game.fights | 0), bosses = game.pve || U.run.result === 'clear' ? 2 : (game.bosses | 0);
+      const localXp = [];
+      if (X.played) localXp.push({ why: 'game played', xp: X.played, k: 'game' });
+      if (fights) localXp.push({ why: fights + ' fight' + (fights === 1 ? '' : 's') + ' won', xp: fights * X.fight, k: 'fight' });
+      if (bosses) localXp.push({ why: bosses + ' boss' + (bosses === 1 ? '' : 'es') + ' beaten', xp: bosses * X.boss, k: 'boss' });
+      if (U.run.result === 'clear') localXp.push({ why: 'run complete', xp: X.reached, k: 'reach' });
+      const sum = localXp.reduce((a, g) => a + g.xp, 0) * (hasPerk('xp2') ? 2 : 1);
+      if (sum > 0 && U.awardLocalReward) {
+        acct.axp = (acct.axp || 0) + sum;
+        acct.level = B.levelOf(acct.axp);
+        store.set(ACCT, acct);
+        logGameXp({ xp: hasPerk('xp2') ? localXp.map(g => Object.assign({}, g, { xp: g.xp * 2 })) : localXp });
+        U.run.xpErr = false;
+      } else {
+        U.run.xpErr = true;
+      }
+    }
     U.run.xpWait = false;
     R0.pending = false; save(); render();
   }

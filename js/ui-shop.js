@@ -19,10 +19,11 @@
     } else if (s.kind === 'item') {
       const it = ITEM[s.id];
       const rar = it.tier || 'common';
-      body = `<div class="medal item-socket r-${rar}"><div class="socket-inner">${ico('item', s.id, desk ? 52 : 44, 'ico big')}</div></div><div class="meta"><div class="ctitle r-${rar}" style="color:${TIER_COLOR[it.tier]}">${esc(it.name)}</div>${desk ? `<div class="sh-tags">${itemTag(it)}${shopSynergyTag(s.id)}</div>` : `${itemTag(it)}${shopSynergyTag(s.id)}`}<div class="small item-desc">${fmt(it.desc)}</div>${setInfo(it)}</div>`;
+      const syn = s.sold ? '' : shopSynergyTag(s.id);
+      body = `<div class="medal item-socket r-${rar}"><div class="socket-inner">${ico('item', s.id, desk ? 52 : 44, 'ico big')}</div></div><div class="meta"><div class="ctitle r-${rar}" style="color:${TIER_COLOR[it.tier]}">${esc(it.name)}</div>${desk ? `<div class="sh-tags">${itemTag(it)}${syn}</div>` : `${itemTag(it)}${syn}`}<div class="small item-desc">${fmt(it.desc)}</div>${setInfo(it)}</div>`;
     } else {
       const r = RELIC[s.id];
-      body = `<div class="medal"><div class="socket-inner">${ico('relic', s.id, desk ? 52 : 44, 'ico big')}</div></div><div class="meta"><div class="ctitle relic">${esc(r.name)}</div><div class="tier t-relic">power</div><p class="htag">${esc(r.short)}</p>${r.short !== r.desc ? `<button class="hdet more" data-act="relic-info" data-arg="${s.id}">${I('info')} More</button>` : ''}</div>`;
+      body = `<div class="medal"><div class="socket-inner">${ico('relic', s.id, desk ? 52 : 44, 'ico big')}</div></div><div class="meta"><div class="ctitle relic">${esc(r.name)}</div><div class="tier t-relic">power</div><p class="htag">${fmt(r.short || r.desc)}</p>${r.short && r.short !== r.desc ? `<button class="hdet more" data-act="relic-info" data-arg="${s.id}">${I('info')} More</button>` : ''}</div>`;
     }
     const rc = s.kind === 'item' ? TIER_COLOR[ITEM[s.id].tier] : s.kind === 'hero' ? HEROES[s.id].color : '#ffd23f';
     const shine = s.kind === 'item' && RANK(s.id) >= 3 ? ' shine' : s.kind === 'relic' ? ' shine soft' : '';
@@ -74,7 +75,7 @@
   function gainsHTML(G) {
     if (!G || !G.length) return '';
     const one = g => {
-      if (g.kind === 'item') { const it = ITEM[g.v]; return it ? `<div class="gain" style="--tier:${TIER_COLOR[it.tier]}">${ico('item', g.v, 56)}<b style="color:${TIER_COLOR[it.tier]}">${esc(it.name)}</b><span>${B.RARITY[it.tier].name} ${B.TYPE[it.type].name.toLowerCase()}</span></div>` : ''; }
+      if (g.kind === 'item') { const it = ITEM[g.v]; return it ? `<div class="gain" style="--tier:${TIER_COLOR[it.tier]}">${ico('item', g.v, 56)}<b style="color:${TIER_COLOR[it.tier]}">${esc(it.name)}</b><span>${B.RARITY[it.tier].name} ${B.TYPE[it.type].name.toLowerCase()}</span>${it.desc ? `<small class="gain-desc">${fmt(it.desc)}</small>` : ''}</div>` : ''; }
       if (g.kind === 'relic') { const r = RELIC[g.v]; return r ? `<div class="gain" style="--tier:#ffd23f">${ico('relic', g.v, 56)}<b class="relic">${esc(r.name)}</b><span>power</span></div>` : ''; }
       if (g.kind === 'hero') return `<div class="gain" style="--tier:${HEROES[g.v].color}">${img(g.v, 56, 'por')}<b>${esc(HEROES[g.v].name)}</b><span>joins the team</span></div>`;
       if (g.kind === 'gold') return `<div class="gain gg"><i class="bigcoin"></i><b>+${g.v}</b><span>gold</span></div>`;
@@ -94,7 +95,7 @@
   // 3 choices with a visible price or risk; some ask you to pick the hero, item or item type they apply to
   function eventHTML() {
     const e = EVENT[U.run.cur.id], chs = Run.eventChoices(U.run);
-    const head = `<section class="event ev-${e.rar || 'common'}">${U.run.cur.done || U.run.cur.pick != null ? '' : `<button class="evskipb" data-act="leave">Skip ${I('arrow')}</button>`}<div class="evmed">${evIcon(e.id)}</div>${EV_RAR[e.rar] ? `<p class="center"><span class="evrar">${EV_RAR[e.rar]}</span></p>` : ''}<h2>${esc(e.name)}</h2><p>${esc(e.text)}</p>`;
+    const head = `<section class="event ev-${e.rar || 'common'}">${U.run.cur.done || U.run.cur.pick != null ? '' : `<button class="evskipb" data-act="leave">Skip ${I('arrow')}</button>`}<div class="evmed">${evIcon(e.id)}</div>${EV_RAR[e.rar] ? `<p class="center"><span class="evrar">${EV_RAR[e.rar]}</span></p>` : ''}<h2>${esc(e.name)}</h2>${U.run.cur.done ? '' : `<p>${esc(e.text)}</p>`}`;
     if (U.run.cur.done) return head + `${gainsHTML(U.run.cur.gains)}<div class="card result">${fmt(U.run.cur.done)}</div><div class="bar"><button class="primary big" data-act="leave">Continue ${I('arrow')}</button></div></section>`;
     const pickCh = U.run.cur.pick != null ? chs[U.run.cur.pick] : null;
     if (pickCh) {
@@ -117,6 +118,7 @@
       if (ch.fight) tags.push(`<span class="etag efight">${I('swords')} Challenge · fight now</span>`);
       if (rq) tags.push(who.length ? `<span class="etag ereq">${img(who[0].key, 18, 'por xs')}${esc(HEROES[who[0].key].name)} unlocks this</span>` : `<span class="etag ereq no">${I('lock')} Needs ${esc(rq.name)}</span>`);
       if (ch.risk) tags.push(`<span class="etag erisk">${I('warn')} ${esc(ch.risk)}</span>`);
+      if (ch.swap) tags.push(`<span class="etag erisk">Replaces 1 hero</span>`);
       const cls = ['evch', pic ? 'haspic' : '', ch.fight ? 'isfight' : '', rq ? (who.length ? 'isreq' : 'isreq locked') : ''].filter(Boolean).join(' ');
       return `<button class="${cls}" data-act="event" data-arg="${i}" ${c.ok ? '' : 'disabled'}>${pic}<span class="t">${tags.length ? `<span class="etags">${tags.join('')}</span>` : ''}${tag}${evLabel(ch.label)}${c.ok || c.req ? '' : `<span class="why">${esc(c.why)}</span>`}</span>${ch.cost ? `<span class="price">${ch.cost}</span>` : ''}${ch.target ? '<i class="chev" title="You choose">›</i>' : ''}</button>`;
     }).join('')}</div></section>`;
@@ -146,7 +148,7 @@
         <div class="overbar lp-footer"><button class="primary big cta molten-gold-cta lp-next-btn" data-act="over-next">Next <span class="cta-arrow">→</span></button></div></section>`;
     return `<section class="title over2 xpscr">
       ${xpScreenHTML()}
-      <div class="overbar xp-footer"><button class="primary big cta again molten-gold-cta xp-again-btn" data-act="new-run"><span class="play-triangle">▶</span> Play again</button></div></section>`;
+      <div class="overbar xp-footer two"><button class="xp-home-btn" data-act="menu">${I('home')} Home</button><button class="primary big cta again molten-gold-cta xp-again-btn" data-act="new-run"><span class="play-triangle">▶</span> Play again</button></div></section>`;
   }
   function fitOver() {
     const s = $('.lpscr, .xpscr'); if (!s) return; const vh = window.visualViewport ? window.visualViewport.height : innerHeight;

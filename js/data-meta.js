@@ -133,10 +133,14 @@
   // ---------------------------------------------------------------- account XP & unlocks
   B.ACCOUNT = { base: 80, step: 20, heroClear: 6, floor: 30, boss: 18, crownXp: 2 };
   B.GAME_XP = { played: 6, fight: 5, boss: 15, reached: 18, duel: 12, champion: 30, perHour: 12, maxFights: 14 };
-  B.START_HEROES = ['bastion', 'grok', 'citadel', 'leonidas', 'barley', 'lumen', 'glacia', 'medic', 'prism', 'vey', 'kestrel', 'pyra', 'vex', 'tempest', 'rook', 'thorne', 'nyx', 'blaze', 'deadshot', 'hippolyta',
-    'sprocket', 'bramble', 'rex', 'pip', 'buzzwell', 'imhotep', 'azgul', 'coralie', 'smolder', 'harlequin', 'zephyr', 'tom', 'rohammer', 'stellan', 'gardener', 'ashwing', 'plasma', 'duelist',
-    'onyx', 'dragon', 'chronos', 'bella', 'kitsune'];
-  B.HERO_UNLOCKS = ['morrow', 'grimhook', 'brakk', 'mirage', 'vesper', 'echo', 'seraph', 'kage'];
+  B.START_HEROES = ['bastion', 'grok', 'leonidas', 'barley', 'bramble', 'lumen', 'glacia', 'medic', 'sprocket', 'vey', 'pyra', 'kestrel', 'vex', 'tempest', 'rook'];
+  B.HERO_UNLOCKS = [
+    'morrow', 'grimhook', 'brakk', 'mirage', 'vesper', 'echo', 'seraph', 'kage',
+    'citadel', 'prism', 'thorne', 'nyx', 'blaze', 'deadshot', 'hippolyta', 'rex',
+    'pip', 'buzzwell', 'imhotep', 'azgul', 'coralie', 'smolder', 'harlequin', 'zephyr',
+    'tom', 'rohammer', 'stellan', 'gardener', 'ashwing', 'plasma', 'duelist', 'onyx',
+    'dragon', 'chronos', 'bella', 'kitsune',
+  ];
   B.PORTRAITS_FREE = ['bastion', 'lumen', 'pyra', 'kestrel'];
   B.PORTRAITS_LATE = B.START_HEROES.filter(k => !B.PORTRAITS_FREE.includes(k));
   B.PORTRAIT_UNLOCKS = B.HERO_UNLOCKS.concat(B.PORTRAITS_LATE);
@@ -148,7 +152,7 @@
     [7, 'item', 'starcloak'], [8, 'relic', 'compass'], [9, 'relic', 'teapot'], [11, 'item', 'tidepearl'],
     [12, 'relic', 'snowglobe'], [13, 'relic', 'marbles'], [14, 'item', 'moonslippers'], [16, 'relic', 'fireflies'],
     [17, 'item', 'comethammer'], [18, 'relic', 'pinwheel'], [19, 'relic', 'horseshoe'],
-  ].map(([lvl, kind, id], i) => ({ lvl: 2 + B.EARLY_PAIRS + i, kind, id })).concat(B.HERO_UNLOCKS.map((id, i) => ({ lvl: B.heroUnlockLevel(i), kind: 'hero', id })))
+  ].map(([, kind, id], i) => ({ lvl: 6 + i * 2, kind, id })).concat(B.HERO_UNLOCKS.map((id, i) => ({ lvl: B.heroUnlockLevel(i), kind: 'hero', id })))
     .concat(B.LEVEL_TAUNTS.map(t => ({ lvl: t.lvl, kind: 'taunt', id: t.id }))).concat(B.ACHIEVEMENTS.filter(a => a.by === 'level').map(a => ({ lvl: a.lvl, kind: 'title', id: a.id })))
     .concat(B.PORTRAITS_LATE.map((id, i) => ({ lvl: B.heroUnlockLevel(B.HERO_UNLOCKS.length - 1) + 1 + i, kind: 'portrait', id }))).sort((a, b) => a.lvl - b.lvl);
   B.portraitLevel = key => B.PORTRAITS_FREE.includes(key) ? 1 : B.HERO_UNLOCKS.includes(key) ? B.heroUnlockLevel(B.HERO_UNLOCKS.indexOf(key)) : (B.UNLOCKS.find(u => u.kind === 'portrait' && u.id === key) || { lvl: 0 }).lvl;
@@ -158,6 +162,43 @@
   B.levelProgress = xp => { const lvl = B.levelOf(xp), into = Math.max(0, xp || 0) - B.xpForLevel(lvl); return { lvl, into, need: B.xpToNext(lvl) }; };
   B.lockedFor = lvl => B.UNLOCKS.filter(u => u.lvl > lvl && ['hero', 'item', 'relic'].includes(u.kind)).map(u => u.id);
   B.hasPerk = (perks, id) => (perks || []).includes(id);
+
+  // ---------------------------------------------------------------- daily quests & daily challenge
+  B.DAILY_QUESTS = [
+    { id: 'win_fights', title: 'Battle Victor', desc: 'Win 3 fights', goal: 3, xp: 25, crowns: 3 },
+    { id: 'beat_boss', title: 'Boss Hunter', desc: 'Defeat a Boss', goal: 1, xp: 35, crowns: 5 },
+    { id: 'buy_items', title: 'Quartermaster', desc: 'Buy 3 items or powers in shops', goal: 3, xp: 20, crowns: 3 },
+    { id: 'level_hero', title: 'Power Surge', desc: 'Level up heroes 3 times', goal: 3, xp: 25, crowns: 3 },
+    { id: 'play_run', title: 'Trailblazer', desc: 'Finish a run (win or lose)', goal: 1, xp: 30, crowns: 4 },
+    { id: 'awaken_path', title: 'Awakened', desc: 'Unlock a Boss Path upgrade', goal: 1, xp: 30, crowns: 5 },
+  ];
+  B.DAILY_QUEST_MAP = Object.fromEntries(B.DAILY_QUESTS.map(q => [q.id, q]));
+  B.DAILY_STREAK_REWARD = { days: 7, xp: 60, crowns: 15 };
+  B.DAILY_MUTATORS = [
+    { id: 'glass', name: 'Glass Cannon', desc: 'All heroes +30% Attack & Magic, -20% max Health', heroMods: { atkPct: 0.3, apPct: 0.3, hpPct: -0.2 } },
+    { id: 'surge', name: 'Arcane Surge', desc: 'Heroes start every fight with +35 Energy', heroMods: { manaStart: 35 } },
+    { id: 'goldrush', name: 'Gold Rush', desc: 'Start with +12 extra Gold; enemies have +15% Health', startGold: 12, enemyHpMul: 1.15 },
+    { id: 'blitz', name: 'Hyper Blitz', desc: 'All heroes +25% Attack Speed & +15% Crit chance', heroMods: { asPct: 0.25, crit: 0.15 } },
+    { id: 'titan', name: 'Colossus Trial', desc: 'Heroes +25% max Health & +15 Defense; enemies +15% Attack', heroMods: { hpPct: 0.25, armor: 15 }, enemyAtkMul: 1.15 },
+  ];
+  B.dailySeedOf = dayStr => {
+    let h = 2166136261;
+    const s = 'sr-daily:' + String(dayStr || '');
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0) || 1;
+  };
+  B.dailyQuestsFor = dayStr => {
+    const seed = B.dailySeedOf(dayStr);
+    const pool = B.DAILY_QUESTS.slice(1);
+    const picked = [B.DAILY_QUESTS[0]];
+    let a = seed | 0;
+    const next = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    while (picked.length < 3 && pool.length) {
+      picked.push(pool.splice(Math.floor(next() * pool.length), 1)[0]);
+    }
+    return picked;
+  };
+  B.dailyMutatorFor = dayStr => B.DAILY_MUTATORS[B.dailySeedOf('mut:' + dayStr) % B.DAILY_MUTATORS.length];
 
   // ---------------------------------------------------------------- terrain & maps
   B.TERRAIN = {

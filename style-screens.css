@@ -544,7 +544,7 @@ input, select, textarea {
 input::placeholder, textarea::placeholder {
   color: var(--sr-ink-muted) !important;
 }
-input:focus, textarea:focus {
+input:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--sr-sky) !important;
   border-color: var(--sr-sky) !important;
 }
@@ -4784,3 +4784,447 @@ body.landscape:not(.desk) .m-battle .teamstrip.v2 .ts .tsp-frame {
   height: 30px;
 }
 
+/* === v1.23 Mobile Polish, Audio/Pause & Daily Quests === */
+
+/* Toast anchored below top bar so it never hides bottom CTAs */
+#toast,
+body.desk #toast {
+  top: calc(54px + env(safe-area-inset-top)) !important;
+  bottom: auto !important;
+  transform: translateX(-50%) translateY(-80px) scale(0.95) !important;
+  max-width: min(92vw, 420px) !important;
+  text-align: center;
+}
+#toast.on,
+body.desk #toast.on {
+  transform: translateX(-50%) translateY(0) scale(1) !important;
+}
+
+/* Rare banner (Dragon's Hoard) high-contrast text on dark navy */
+.wmap .banner.v2.b-rare .bt,
+.banner.v2.b-rare .bt {
+  color: #fef3c7 !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85) !important;
+}
+.wmap .banner.v2.b-rare .bd,
+.wmap .banner.v2.b-rare .small,
+.banner.v2.b-rare .bd,
+.banner.v2.b-rare .small {
+  color: #fef3c7 !important;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* Clean Obsidian modal headers & non-wrapping back button */
+.sheet .shead {
+  background: linear-gradient(180deg, #131826 82%, rgba(19, 24, 38, 0)) !important;
+  padding: 10px 14px !important;
+  gap: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  text-shadow: none !important;
+}
+.sheet .shead > b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sheet .shead .chip {
+  width: auto !important;
+  min-width: 0;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+}
+
+/* Crown Shop tabs fit cleanly on a single row at 360-390px */
+.stabs {
+  gap: 4px !important;
+}
+.stabs button {
+  white-space: nowrap !important;
+  font-size: 12px !important;
+  padding: 7px 4px !important;
+  min-width: 0;
+}
+
+/* Draft card role label ellipsis (prevent mid-word wrap like CONTROLLE / R) */
+#screen .draft-card .dd-role {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* Deploy overlay clarity & unit info close alignment */
+body:not(.desk) .m-deploy .m-boardslot .depban {
+  max-width: calc(100% - 10px);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body:not(.desk) .m-deploy:has(.coach, .tutmove) .depban:not(.need) {
+  display: none !important;
+}
+#info .hrow button[data-act="info-close"] {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Battle Won row alignment & non-wrapping MVP badges */
+.result.v2 .rh,
+.result.v2 .rh.mvp {
+  padding: 7px 10px !important;
+  opacity: 1 !important;
+}
+.result.v2 .rh .rhn {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.result.v2 .rh .rhn .mvpb,
+.result.v2 .rh .rhn .up {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Codex tabs breathing room on narrow screens */
+.codex-tabs {
+  gap: 4px !important;
+  padding-right: 2px;
+}
+.codex-tabs button {
+  padding: 6px 6px !important;
+  font-size: 12px !important;
+}
+
+/* Battle pause toggle & paused badge */
+.pausebtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 8px;
+}
+.pausebtn svg {
+  width: 16px;
+  height: 16px;
+}
+.pausebtn.on {
+  background: linear-gradient(180deg, #1d4ed8, #1e3a8a) !important;
+  border-color: #38bdf8 !important;
+  color: #f8fafc !important;
+}
+.mcombat-badge.paused {
+  background: rgba(29, 78, 216, 0.28) !important;
+  color: #bae6fd !important;
+  border-color: rgba(56, 189, 248, 0.5) !important;
+}
+
+/* Expanded Gear stats sub-row & compact mobile fit */
+body:not(.desk) .sheet.gearsheet {
+  gap: 3px !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+body:not(.desk) .sheet.gearsheet .shead {
+  padding: 5px 12px !important;
+}
+body:not(.desk) .sheet.gearsheet .gtab {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+body:not(.desk) .sheet.gearsheet .gart img {
+  width: 68px !important;
+  height: 84px !important;
+}
+body:not(.desk) .sheet.gearsheet .gbag {
+  padding: 6px 8px !important;
+}
+.gstats-sub {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1.15;
+  color: #cbd5e1;
+  margin-top: 0;
+}
+@media (max-height: 680px) {
+  body:not(.desk) .sheet.gearsheet .gart img {
+    width: 64px !important;
+    height: 80px !important;
+  }
+  body:not(.desk) .sheet.gearsheet .gdet {
+    padding: 4px 8px !important;
+    gap: 6px !important;
+  }
+  body:not(.desk) .sheet.gearsheet .gbag {
+    padding: 4px 8px !important;
+  }
+  body:not(.desk) .sheet.gearsheet .gstats span {
+    padding: 2px 4px !important;
+    font-size: 12px !important;
+  }
+}
+.g-ap {
+  color: #c084fc;
+}
+
+/* Game-over XP footer Home + Play Again split (locked to exact same Y as Next) */
+body:not(.desk) section.lpscr .overbar.lp-footer,
+body:not(.desk) section.xpscr .overbar.xp-footer,
+body:not(.desk) section.xpscr .overbar.xp-footer.two {
+  height: 54px !important;
+  min-height: 54px !important;
+  max-height: 54px !important;
+  margin-top: 0 !important;
+  padding: 2px 0 !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+}
+.overbar.xp-footer.two {
+  display: flex !important;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+  align-items: center !important;
+}
+body:not(.desk) section.lpscr .overbar.lp-footer .lp-next-btn,
+.overbar.xp-footer.two .xp-home-btn,
+body:not(.desk) section.xpscr .overbar.xp-footer.two .xp-home-btn,
+.overbar.xp-footer.two .xp-again-btn,
+body:not(.desk) section.xpscr .overbar.xp-footer.two .xp-again-btn {
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+.overbar.xp-footer.two .xp-home-btn,
+body:not(.desk) section.xpscr .overbar.xp-footer.two .xp-home-btn {
+  flex: 0 0 auto !important;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 14px !important;
+}
+.overbar.xp-footer.two .xp-again-btn,
+body:not(.desk) section.xpscr .overbar.xp-footer.two .xp-again-btn {
+  flex: 1 1 auto !important;
+  width: auto !important;
+}
+@media (max-height: 740px) {
+  body:not(.desk) section.lpscr .overbar.lp-footer,
+  body:not(.desk) section.xpscr .overbar.xp-footer,
+  body:not(.desk) section.xpscr .overbar.xp-footer.two {
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+  }
+  body:not(.desk) section.lpscr .overbar.lp-footer .lp-next-btn,
+  body:not(.desk) section.xpscr .overbar.xp-footer.two .xp-home-btn,
+  body:not(.desk) section.xpscr .overbar.xp-footer.two .xp-again-btn {
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+  }
+}
+
+/* Item gain description inside event outcomes */
+.gain-desc {
+  display: block;
+  font-size: 11px;
+  color: #cbd5e1;
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+/* Home icons & claimable quest pill */
+.title.home .quest-pill.claimable {
+  border-color: #fbbf24 !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.35);
+}
+.pstk-fire svg,
+.dockitem svg {
+  width: 16px;
+  height: 16px;
+  vertical-align: -2px;
+}
+
+/* Daily Quests, Streak Chest & Daily Challenge Modal */
+.qstreak,
+.qrow,
+.qdaily {
+  background: #151c2e;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  color: #f8fafc;
+}
+.qstreak-top,
+.qrow,
+.qdaily-head,
+.qdaily-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.qlist {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.qlist .qrow {
+  margin-top: 0;
+}
+.qrow.ready {
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.16);
+}
+.qrow.claimed {
+  opacity: 0.72;
+}
+.qmain {
+  flex: 1;
+  min-width: 0;
+}
+.qhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.qrew {
+  font-size: 11.5px;
+  color: #fde68a;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.qdesc {
+  font-size: 12px;
+  color: #cbd5e1;
+  margin-top: 2px;
+  line-height: 1.3;
+}
+.qbar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+  margin-top: 6px;
+}
+.qbar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+}
+.qrow.ready .qbar > i {
+  background: linear-gradient(90deg, #fbbf24, #fde047);
+}
+.qact {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+.qclaim {
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  font-size: 12.5px !important;
+  white-space: nowrap;
+}
+.qprog {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.qdone {
+  font-size: 12px;
+  font-weight: 700;
+  color: #86efac;
+  white-space: nowrap;
+}
+.qpips {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 8px;
+}
+.qpip {
+  flex: 1;
+  height: 24px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  background: #0f172a;
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+.qpip.on {
+  background: linear-gradient(180deg, #1d4ed8, #1e3a8a);
+  color: #f8fafc;
+  border-color: #38bdf8;
+}
+.qdaily {
+  background: linear-gradient(160deg, #192238, #121829);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+.qdaily-head b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.qdaily-head svg {
+  width: 16px;
+  height: 16px;
+  color: #7dd3fc;
+}
+.qday {
+  font-size: 11.5px;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+.qmut {
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #bae6fd;
+}
+.qdaily-foot {
+  margin-top: 10px;
+}
+.qbest {
+  font-size: 11.5px;
+  color: #cbd5e1;
+  min-width: 0;
+}
+.qdaily-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  font-size: 13px !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.qdaily-btn svg {
+  width: 15px;
+  height: 15px;
+}

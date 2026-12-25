@@ -16,7 +16,8 @@
   U.run = store.get(SAVE, null);
   U.screen = 'title';
   U.battle = null; U.view = null; U.preview = null;
-  const ui = { startPick: [], gsel: null, selUid: 0, info: null, result: null, speed: store.get('balance.speed', 1), drag: null, modal: null };
+  const initSpd = +store.get('balance.speed', 1);
+  const ui = { startPick: [], gsel: null, selUid: 0, info: null, result: null, speed: [1, 2, 4].includes(initSpd) ? initSpd : 1, drag: null, modal: null };
   const save = () => { if (U.run) { store.set(SAVE, U.run); if (U.run.freeDeck) store.set('balance.freeDeck', U.run.freeDeck); } };   // the free-pick queues outlive the game
   // player identity for Elo : a random id kept in this browser
   function pid() {
@@ -136,7 +137,32 @@
     }
     const nx = el.querySelector('.xpnext'); if (nx) { nx.classList.add('loom'); sfx('star'); }
   }
-  async function loadAcct() { try { setAcct(await Net.post('player', { op: 'me', pid: pid() })); } catch (_) {} }
+  async function flushPendingRuns() {
+    const q = store.get('balance.pendingRuns', []);
+    if (!Array.isArray(q) || !q.length) return;
+    const keep = [];
+    for (const payload of q) {
+      try {
+        const r = await Net.post('elo', payload);
+        setElo(r, true);
+      } catch (_) {
+        keep.push(payload);
+      }
+    }
+    store.set('balance.pendingRuns', keep);
+  }
+  function queueOfflineRun(payload) {
+    const q = store.get('balance.pendingRuns', []);
+    const list = Array.isArray(q) ? q : [];
+    if (!list.some(x => x && x.runId === payload.runId && x.op === payload.op)) {
+      list.push(payload);
+      store.set('balance.pendingRuns', list.slice(-10));
+    }
+  }
+  async function loadAcct() {
+    try { await flushPendingRuns(); } catch (_) {}
+    try { setAcct(await Net.post('player', { op: 'me', pid: pid() })); } catch (_) {}
+  }
   const refCode = () => store.get('balance.ref', '') || undefined;
   // the King Tier's Royal board (on by default for Kings; they can switch back to the classic stone)
   function applySkin() { if (B.Render) B.Render.skin = hasPerk('king') && store.get('balance.skin', 'royal') === 'royal' ? 'royal' : null; }
@@ -317,17 +343,108 @@
   const evIcon = id => (EVENT[id] && EVENT[id].icon) || '❓';
   const EV_RAR = { uncommon: 'Uncommon', rare: 'Rare event' };
 
-  // Daily quest & next Crown Shop milestone helpers
-  const QUEST_DAY = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  function dailyQuest() {
-    const day = QUEST_DAY(), q = store.get('balance.dailyQuest', null);
-    if (q && q.day === day) return { day, wins: Math.max(0, q.wins | 0), goal: q.goal || 3 };
-    return { day, wins: 0, goal: 3 };
+  // Daily quests (3 rotating), 7-day streak chest, daily challenge & next Crown Shop milestone
+  const QUEST_DAY = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const YEST_DAY = () => { const d = new Date(); d.setDate(d.getDate() - 1); return QUEST_DAY(d); };
+  function dailyQuestState() {
+    const day = QUEST_DAY();
+    const raw = store.get('balance.dailyQuests.v2', null);
+    if (raw && raw.day === day && raw.progress && raw.claimed) return raw;
+    const st = { day, progress: {}, claimed: {} };
+    store.set('balance.dailyQuests.v2', st);
+    return st;
   }
-  function recordQuestWin() {
-    const q = dailyQuest();
-    q.wins = Math.min(q.goal, (q.wins | 0) + 1);
-    store.set('balance.dailyQuest', q);
+  function dailyStreakState() {
+    const raw = store.get('balance.dailyStreak', null) || {};
+    const yest = YEST_DAY(), today = QUEST_DAY();
+    const days = (raw.lastDay === today || raw.lastDay === yest) ? Math.max(0, Math.min(7, raw.days | 0)) : 0;
+    return { days, lastDay: raw.lastDay || '', chestClaimedDay: raw.chestClaimedDay || '' };
+  }
+  function dailyQuest() {
+    const day = QUEST_DAY();
+    const list = B.dailyQuestsFor ? B.dailyQuestsFor(day) : [{ id: 'win_fights', title: 'Battle Victor', desc: 'Win 3 fights', goal: 3, xp: 25, crowns: 3 }];
+    const st = dailyQuestState();
+    const items = list.map(q => {
+      const cur = Math.min(q.goal, st.progress[q.id] | 0);
+      const claimed = !!st.claimed[q.id];
+      return Object.assign({}, q, { cur, done: cur >= q.goal, claimed, ready: cur >= q.goal && !claimed });
+    });
+    const sk = dailyStreakState();
+    const streakReady = sk.days >= (B.DAILY_STREAK_REWARD ? B.DAILY_STREAK_REWARD.days : 7) && sk.chestClaimedDay !== day;
+    const first = items.find(q => q.ready) || items.find(q => !q.claimed) || items[0];
+    return {
+      day,
+      items,
+      wins: first.cur,
+      goal: first.goal,
+      doneCount: items.filter(q => q.done).length,
+      claimedCount: items.filter(q => q.claimed).length,
+      claimableCount: items.filter(q => q.ready).length + (streakReady ? 1 : 0),
+      streak: sk,
+      streakReady,
+    };
+  }
+  function recordQuestProgress(kind, n = 1) {
+    const st = dailyQuestState();
+    const list = B.dailyQuestsFor ? B.dailyQuestsFor(st.day) : [];
+    const q = list.find(x => x.id === kind);
+    if (!q) return;
+    st.progress[kind] = Math.min(q.goal, (st.progress[kind] | 0) + (n | 0));
+    store.set('balance.dailyQuests.v2', st);
+  }
+  function recordQuestWin() { recordQuestProgress('win_fights', 1); }
+  function awardLocalReward(xp, crownsGain, why) {
+    const before = B.levelOf(acct.axp || 0);
+    if (xp > 0) acct.axp = (acct.axp || 0) + xp;
+    if (crownsGain > 0) acct.crowns = (acct.crowns || 0) + crownsGain;
+    acct.level = B.levelOf(acct.axp || 0);
+    store.set(ACCT, acct);
+    const up = acct.level > before;
+    if (xp > 0) {
+      xpToast([{ why, xp, level: acct.level, up }]);
+    }
+    return { up, level: acct.level };
+  }
+  function claimDailyQuest(qid) {
+    const dq = dailyQuest();
+    const q = dq.items.find(x => x.id === qid);
+    if (!q || !q.ready) return null;
+    const st = dailyQuestState();
+    st.claimed[qid] = true;
+    store.set('balance.dailyQuests.v2', st);
+    const sk = dailyStreakState();
+    if (sk.lastDay !== dq.day) {
+      sk.days = Math.min(7, (sk.lastDay === YEST_DAY() ? sk.days : 0) + 1);
+      sk.lastDay = dq.day;
+      store.set('balance.dailyStreak', sk);
+    }
+    const res = awardLocalReward(q.xp, q.crowns, 'Daily quest: ' + q.title);
+    if (B.Net) Net.post('player', { op: 'quest-claim', pid: pid(), day: dq.day, qid }).then(r => setAcct(r, true)).catch(() => {});
+    return Object.assign({ q }, res);
+  }
+  function claimStreakChest() {
+    const dq = dailyQuest();
+    if (!dq.streakReady) return null;
+    const sk = dailyStreakState();
+    sk.chestClaimedDay = dq.day;
+    sk.days = 0;
+    store.set('balance.dailyStreak', sk);
+    const R = B.DAILY_STREAK_REWARD || { xp: 60, crowns: 15 };
+    const res = awardLocalReward(R.xp, R.crowns, '7-day streak chest');
+    if (B.Net) Net.post('player', { op: 'quest-claim', pid: pid(), day: dq.day, qid: 'streak7' }).then(r => setAcct(r, true)).catch(() => {});
+    return Object.assign({ reward: R }, res);
+  }
+  function dailyChallengeState() {
+    const day = QUEST_DAY();
+    const mut = B.dailyMutatorFor ? B.dailyMutatorFor(day) : { id: 'surge', name: 'Arcane Surge', desc: 'Heroes start every fight with +35 Energy' };
+    const raw = store.get('balance.dailyChallenge', null);
+    const rec = (raw && raw.day === day) ? raw : { day, bestDay: 0, won: false };
+    return { day, seed: B.dailySeedOf ? B.dailySeedOf(day) : 1, mutator: mut, bestDay: rec.bestDay | 0, won: !!rec.won };
+  }
+  function recordDailyChallenge(dayReached, won) {
+    const st = dailyChallengeState();
+    const next = { day: st.day, bestDay: Math.max(st.bestDay, dayReached | 0), won: st.won || !!won };
+    store.set('balance.dailyChallenge', next);
   }
   function nextCrownTarget() {
     const c = acct.crowns | 0;
@@ -338,7 +455,7 @@
 
   // ------------------------------------------------------------------ header
   // three lives, shown as hearts in the top bar
-  const heartsHTML = () => U.run && U.run.lives != null ? `<button class="lives ward ${U.run.lives > 0 ? 'on' : 'broken'}" data-act="ward-info" title="${U.run.lives > 0 ? 'Ward: whole. A lost fight breaks it and the day starts over.' : 'Ward: broken. One more lost fight ends the run.'}" aria-label="${U.run.lives > 0 ? 'Ward whole' : 'Ward broken'}"><i class="hrt ${U.run.lives > 0 ? 'on' : ''}">${I('shield')}</i></button>` : '';
+  const heartsHTML = () => U.run && U.run.lives != null ? `<button class="lives ward ${U.run.lives > 0 ? 'on' : 'broken'}" data-act="ward-info" title="${U.run.lives > 0 ? 'Ward active: 1 defeat protected. A lost fight breaks it and the day starts over.' : 'Ward broken: next defeat ends the run.'}" aria-label="${U.run.lives > 0 ? 'Ward active (1 defeat protected)' : 'Ward broken (next defeat ends run)'}"><i class="hrt ${U.run.lives > 0 ? 'on' : ''}">${I('shield')}</i></button>` : '';
   function header() {
     const h = $('#top');
     if (!U.run || U.screen === 'title') {
@@ -416,6 +533,10 @@
     U.autoGear();
     U.mountBgBoard();
     U.guide();
+    if (B.Sfx && B.Sfx.setScene) {
+      const isBossFight = U.screen === 'battle' && U.battle && U.battle.W && U.battle.W.units.some(u => u.side === 1 && u.boss && !u.dead);
+      B.Sfx.setScene(isBossFight ? 'boss' : U.screen === 'battle' ? 'battle' : 'menu');
+    }
   }
   function screenKey() {
     if (U.screen === 'title' || !U.run) return 'title';
@@ -455,5 +576,5 @@
   function closeModal() { const m = $('#modal'); m.hidden = true; m.innerHTML = ''; ui.modal = null; ui.confirmBuy = null; if (U.sheetSwipe) { U.sheetSwipe.tracking = false; U.sheetSwipe.sheet = null; U.sheetSwipe.dy = 0; } }
   function toast(msg, info) { toast.info = !!info; toast.t = performance.now(); const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), Math.max(2200, String(msg).length * 45)); }
 
-  Object.assign(U, { $, acct, I, streakOf, flameHTML, ui, lvlNow, esc, img, nextUnlock, unlockName, fmt, chips, scaleTag, store, ico, por, sfx, NODE_ICON, emblem, SHOP_NAME, SHOP_DESC, evIcon, EV_RAR, hName, render, MOB_ABIL, toast, save, hasPerk, plink, TIER_COLOR, leagueName, leagueProgress, heartsHTML, myName, pid, isDefaultName, itemTag, shopSynergyTag, setInfo, RANK, xpPanelHTML, pct, unlockTip, unlockPic, KIND_NAME, xpChips, XP_ICON, refCode, setElo, logGameXp, setAcct, avatarHTML, DOLL, openModal, header, scalingHTML, crowns, unlockInfo, loadAcct, avKey, closeModal, ACCT, SAVE, applySkin, scaleParts, dailyQuest, recordQuestWin });
+  Object.assign(U, { $, acct, I, streakOf, flameHTML, ui, lvlNow, esc, img, nextUnlock, unlockName, fmt, chips, scaleTag, store, ico, por, sfx, NODE_ICON, emblem, SHOP_NAME, SHOP_DESC, evIcon, EV_RAR, hName, render, MOB_ABIL, toast, save, hasPerk, plink, TIER_COLOR, leagueName, leagueProgress, heartsHTML, myName, pid, isDefaultName, itemTag, shopSynergyTag, setInfo, RANK, xpPanelHTML, pct, unlockTip, unlockPic, KIND_NAME, xpChips, XP_ICON, refCode, setElo, logGameXp, setAcct, avatarHTML, DOLL, openModal, header, scalingHTML, crowns, unlockInfo, loadAcct, avKey, closeModal, ACCT, SAVE, applySkin, scaleParts, dailyQuest, recordQuestProgress, recordQuestWin, claimDailyQuest, claimStreakChest, dailyChallengeState, recordDailyChallenge, queueOfflineRun, flushPendingRuns, awardLocalReward });
 })();

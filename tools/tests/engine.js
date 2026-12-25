@@ -502,7 +502,8 @@ ok(!B.RELIC.onslaught && !Run.onslaughtWorld && !B.CFG.seq.includes('O'), 'no On
   require('../../js/art.js'); const fs = require('fs'), path = require('path');
   for (const [key, o] of Object.entries(B.Art.OFFICIAL)) {
     const files = [o.splash, ...Object.values(o.anims || {}).flat()].filter(Boolean);
-    ok(!!B.HEROES[key] && files.every(f => fs.existsSync(path.join(__dirname, '..', '..', f))), `${B.HEROES[key] ? B.HEROES[key].name : key}: all ${files.length} art files exist`);
+    const ent = B.HEROES[key] || B.BOSSES[key];
+    ok(!!ent && files.every(f => fs.existsSync(path.join(__dirname, '..', '..', f))), `${ent ? ent.name : key}: all ${files.length} art files exist`);
     if (!o.anims) { ok(!!o.splash && o.crop && o.crop.x >= 0 && o.crop.x <= 1 && o.crop.y >= 0 && o.crop.y <= 1, `${key}: splash only (review #59), with a face crop`); continue; }   // the battle figure stays drawn
     ok(Object.keys(o.anims).every(k => o.axs[k] && o.axs[k].length === o.anims[k].length) && o.anims.idle && o.anims.idle.length, `${key}: an anchor for every frame, and an idle animation`);
   }
@@ -957,10 +958,10 @@ ok(!B.RELIC.onslaught && !Run.onslaughtWorld && !B.CFG.seq.includes('O'), 'no On
   ok(nit(G1) <= nit(G6) && nit(G6) <= nit(GF) && G1.relics.length <= G6.relics.length && G6.relics.length <= GF.relics.length && GF.team.every(h => h.lvl === 5), 'made-up ghosts get more items, powers and levels as the days pass');
   // account level: 20 heroes at the start, the other 26 two per level from level 2 to 14
   const locked1 = B.lockedFor(1).filter(id => HEROES[id]), open1 = Object.keys(HEROES).filter(k => !locked1.includes(k));
-  ok(open1.length === 43 && open1.every(k => B.START_HEROES.includes(k)) && B.HERO_UNLOCKS.length === 8, 'v99 (review #181), v104: level 1 opens 40 heroes');
-  ok(B.lockedFor(5).filter(id => HEROES[id]).length === 0 && B.lockedFor(2).filter(id => HEROES[id]).length === 6 && B.lockedFor(4).filter(id => HEROES[id]).length === 2, 'v99 (review #181): two heroes a level: all of them open by level 5');
-  ok(B.UNLOCKS.filter(u => u.kind === 'hero').length === 8 && B.UNLOCKS.every((u, i, a) => !i || a[i - 1].lvl <= u.lvl), 'the unlock road is in level order');
-  const lk = Run.newRun(25, { locked: B.lockedFor(1) }); ok(lk.startOffer.every(k => B.START_HEROES.includes(k)), 'a level 1 player is only offered the 38 starting heroes');
+  ok(open1.length === 15 && open1.every(k => B.START_HEROES.includes(k)) && B.HERO_UNLOCKS.length === 36, 'v1.23: level 1 opens 15 curated starting heroes');
+  ok(B.lockedFor(33).filter(id => HEROES[id]).length === 0 && B.lockedFor(2).filter(id => HEROES[id]).length === 34 && B.lockedFor(5).filter(id => HEROES[id]).length === 28, 'v1.23: two heroes a level up to 5, then one per level until 33');
+  ok(B.UNLOCKS.filter(u => u.kind === 'hero').length === 36 && B.UNLOCKS.every((u, i, a) => !i || a[i - 1].lvl <= u.lvl), 'the unlock road is in level order');
+  const lk = Run.newRun(25, { locked: B.lockedFor(1) }); ok(lk.startOffer.every(k => B.START_HEROES.includes(k)), 'a level 1 player is only offered the 15 starting heroes');
 }
 // v64 (reviews #126 #127 #125): start with 1 of 3, a free recruit after each of the first days, hero shops swap a hero in, victory kinds and league points
 {
@@ -1011,7 +1012,7 @@ ok(!B.RELIC.onslaught && !Run.onslaughtWorld && !B.CFG.seq.includes('O'), 'no On
   { const be = Lg => { const m = B.lpMul(Lg); return 24 * m.loss / (40 * m.gain + 24 * m.loss); }, Ls = B.LEAGUES.map((_, i) => i);
     ok(Ls.every(i => !i || (B.lpMul(i).gain < B.lpMul(i - 1).gain && B.lpMul(i).loss > B.lpMul(i - 1).loss && be(i) > be(i - 1))) && be(0) < 0.3 && be(Ls.length - 1) > 0.55, 'v84: wins pay less and losses cost more in each higher league (break-even win rate ' + Ls.map(i => Math.round(100 * be(i)) + '%').join(' ') + ')');
     ok(B.runLp({ done: true, duels: 2, lost: 0, streak: 3 }, 0) > B.runLp({ done: true, duels: 2, lost: 0, streak: 3 }, 5) && B.runLp({ done: false, duels: 0, lost: 2 }, 5) < B.runLp({ done: false, duels: 0, lost: 2 }, 1), 'v84: the same run gives more LP in Bronze than in Celestial, and a loss costs more in Celestial'); }
-  ok(B.UNLOCKS.filter(u => u.kind === 'portrait').length === 39 && B.portraitLevel('bastion') === 1 && B.portraitLevel(B.HERO_UNLOCKS[0]) === 2 && B.portraitLevel(B.HERO_UNLOCKS[5]) === B.UNLOCKS.find(u => u.kind === 'hero' && u.id === B.HERO_UNLOCKS[5]).lvl && B.portraitLevel(B.PORTRAITS_LATE[0]) === B.heroUnlockLevel(B.HERO_UNLOCKS.length - 1) + 1 && B.portraitLevel('nope') === 0 && B.lockedFor(1).filter(id => HEROES[id]).length === 8 && B.lockedFor(1).length === B.UNLOCKS.filter(u => u.lvl > 1 && ['hero', 'item', 'relic'].includes(u.kind)).length, 'v65 (review #131), v88 (review #168): a new hero brings its portrait; v99: the other 34 are the rewards of levels 6-39; a portrait never locks a hero');
+  ok(B.UNLOCKS.filter(u => u.kind === 'portrait').length === 11 && B.portraitLevel('bastion') === 1 && B.portraitLevel(B.HERO_UNLOCKS[0]) === 2 && B.portraitLevel(B.HERO_UNLOCKS[5]) === B.UNLOCKS.find(u => u.kind === 'hero' && u.id === B.HERO_UNLOCKS[5]).lvl && B.portraitLevel(B.PORTRAITS_LATE[0]) === B.heroUnlockLevel(B.HERO_UNLOCKS.length - 1) + 1 && B.portraitLevel('nope') === 0 && B.lockedFor(1).filter(id => HEROES[id]).length === 36 && B.lockedFor(1).length === B.UNLOCKS.filter(u => u.lvl > 1 && ['hero', 'item', 'relic'].includes(u.kind)).length, 'v1.23: a new hero brings its portrait; the other 11 are late-level rewards; a portrait never locks a hero');
   { const per = {}; for (const u of B.UNLOCKS) per[u.lvl] = (per[u.lvl] || 0) + 1; ok(Object.values(per).every(n => n <= 3) && Object.keys(per).length >= 35, 'v88 (review #168): a level chest holds at most 3 rewards (most levels: 1 or 2)'); }
   // the trophies of a run
   const t = Run.newRun(33); Run.pickStart(t, t.startOffer.slice(0, 3), t.relicOffer[0]); Run.startDuel(t, Run.randomGhost(t, 3), 'pvp', 3);
@@ -1034,7 +1035,7 @@ ok(!B.RELIC.onslaught && !Run.onslaughtWorld && !B.CFG.seq.includes('O'), 'no On
     const t = r.tele || { o: {}, p: {} }; ok(r.startOffer.every(k => t.o['hero:' + k] >= 1) && t.p['hero:' + r.startOffer[0]] === 1, 'v81: the start offers and picks are counted');
   }
   // v91 (review #172): the early chests hold two heroes each, later ones one
-  { const hl = l => B.UNLOCKS.filter(u => u.kind === 'hero' && u.lvl === l).length; ok([2, 3, 4, 5].every(l => hl(l) === 2) && hl(6) === 0 && B.UNLOCKS.filter(u => u.kind === 'hero').length === B.HERO_UNLOCKS.length && Math.max(...B.UNLOCKS.filter(u => u.kind === 'hero').map(u => u.lvl)) === 5, 'v99 (review #181): two heroes a level from 2 to 5, all open at 5'); }
+  { const hl = l => B.UNLOCKS.filter(u => u.kind === 'hero' && u.lvl === l).length; ok([2, 3, 4, 5].every(l => hl(l) === 2) && hl(6) === 1 && B.UNLOCKS.filter(u => u.kind === 'hero').length === B.HERO_UNLOCKS.length && Math.max(...B.UNLOCKS.filter(u => u.kind === 'hero').map(u => u.lvl)) === 33, 'v1.23: two heroes a level from 2 to 5, then one per level until 33'); }
   // v92 (review #173): a hero bought into a free slot joins at the level of your lowest hero, with random powers for those levels
   { const r = Run.newRun(9393); Run.pickStart(r, ['bastion'], null); Run.addHero(r, 'lumen'); r.heroes[0].lvl = 4; r.heroes[1].lvl = 3; r.gold = 99;
     r.cur = { kind: 'heroShop', stock: [{ kind: 'hero', id: 'vex', price: 5 }] }; const err = Run.buy(r, 0), h = r.heroes.find(x => x.key === 'vex');
@@ -1077,10 +1078,10 @@ ok(!B.RELIC.onslaught && !Run.onslaughtWorld && !B.CFG.seq.includes('O'), 'no On
   // v78 (review #155): every art folder carries the hero's current name, and every picture art.js lists is there
   { const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..', '..'), slug = x => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     const src = fs.readFileSync(path.join(root, 'js', 'art.js'), 'utf8'), names = new Set(Object.values(B.HEROES).map(h => slug(h.name)));
-    const pairs = [...src.matchAll(/^ {4}(\w+): \{ splash: 'art\/([\w-]+)\//mg)].map(m => [m[1], m[2]]);
-    ok(pairs.length >= 20 && pairs.every(([k, d]) => B.HEROES[k] && slug(B.HEROES[k].name) === d), 'v78 (review #155): each art folder in art.js is named after the hero as it is called now (' + pairs.filter(([k, d]) => !B.HEROES[k] || slug(B.HEROES[k].name) !== d).map(p => p.join('->')).join(', ') + ')');
-    ok(fs.readdirSync(path.join(root, 'art')).filter(d => fs.statSync(path.join(root, 'art', d)).isDirectory() && d !== 'arena').every(d => names.has(d)), 'v78: no art folder with an old or unknown name');
-    const paths = [...src.matchAll(/'art\/([\w-]+\/[\w.-]+)'/g)].map(m => m[1]).concat([...src.matchAll(/seq\('([\w-]+)', '(\w+)', (\d+)\)/g)].flatMap(m => Array.from({ length: +m[3] }, (_, i) => m[1] + '/' + m[2] + '-' + (i + 1) + '.webp')));
+    const pairs = [...src.matchAll(/^ {4}(\w+): \{ splash: 'art\/([\w-]+)\/(?:([\w-]+)\/)?/mg)].map(m => [m[1], m[2], m[3]]);
+    ok(pairs.length >= 20 && pairs.every(([k, d, sub]) => (B.HEROES[k] && slug(B.HEROES[k].name) === d) || (d === 'bosses' && B.BOSSES[k] && sub === k)), 'v78 (review #155): each art folder in art.js is named after the hero or boss (' + pairs.filter(([k, d, sub]) => !((B.HEROES[k] && slug(B.HEROES[k].name) === d) || (d === 'bosses' && B.BOSSES[k] && sub === k))).map(p => p.join('->')).join(', ') + ')');
+    ok(fs.readdirSync(path.join(root, 'art')).filter(d => fs.statSync(path.join(root, 'art', d)).isDirectory() && d !== 'arena' && d !== 'bosses').every(d => names.has(d)), 'v78: no art folder with an old or unknown name');
+    const paths = [...src.matchAll(/'art\/((?:[\w-]+\/)+[\w.-]+)'/g)].map(m => m[1]).concat([...src.matchAll(/seq\('([\w-]+)', '(\w+)', (\d+)\)/g)].flatMap(m => Array.from({ length: +m[3] }, (_, i) => m[1] + '/' + m[2] + '-' + (i + 1) + '.webp')));
     // v116: since v113 (review #200) art.js lists splash pictures only (no battle sheets)
     const missing = paths.filter(p => !fs.existsSync(path.join(root, 'art', p))); ok(paths.length >= 20 && !missing.length, 'v78: every picture art.js lists exists (' + paths.length + ' checked' + (missing.length ? ', missing ' + missing.slice(0, 3).join(' ') : '') + ')'); }
 }
