@@ -136,14 +136,14 @@
         ${benchHTML(need)}
         ${formEl}
         <div class="m-boardslot">
-          <div class="depban ${depState.cls}" aria-hidden="true">
+          ${U.tutMoveOn() ? tutMoveHTML : `<div class="depban ${depState.cls}" aria-hidden="true">
             ${need.length ? I('shield') : '<span class="dbh">✋</span>'}
             <span class="depban-text">${depbanContent}</span>
-          </div>
+          </div>`}
         </div>
         <div class="boardwrap">
           <canvas id="board"></canvas>
-          ${U.tutMoveOn() ? tutMoveHTML : ''}${coachEl}
+          ${coachEl}
         </div>
         <div id="info" class="info mini ${ui.info ? '' : 'empty'}">${infoHTML()}</div>
         ${U.foesHTML(gau, f)}
@@ -189,7 +189,9 @@
     return U.run.relics.filter(id => RELIC[id] && RELIC[id].form).map(id => {
       const r = RELIC[id], who = got.filter(b => b.fl === r.fl);
       const full = `${r.name}: ` + (who.length ? who.map(b => `${b.u.name} ${B.FORMATION[b.fl](b.n)}`).join(', ') : 'nobody yet (move your heroes)');
-      return `<button class="fr ${who.length ? 'got' : 'none'}" data-act="form-info" data-arg="${esc(full)}" title="${esc(full)}" aria-label="${esc(r.name)}">${ico('relic', id, 22)}<span>${who.length ? '✓' : '✗'}</span></button>`;
+      const fl = r.fl ? String(r.fl).replace(/_/g, ' ') : r.name.split(' ')[0];
+      const lbl = fl.charAt(0).toUpperCase() + fl.slice(1);
+      return `<button class="fr ${who.length ? 'got' : 'none'}" data-act="form-info" data-arg="${esc(full)}" title="${esc(full)}" aria-label="${esc(r.name)}">${ico('relic', id, 18)}<em>${esc(lbl)}</em><span>${who.length ? '✓' : '✗'}</span></button>`;
     }).join('');
   }
   // under the
@@ -210,14 +212,13 @@
       const f = U.run && U.run.cur;
       const boss = W && W.units.find(u => u.side === 1 && u.boss);
       const totalFoes = W ? W.units.filter(u => u.side === 1 && u.kind !== 'summon').length : 0;
-      const slotHTML = boss
-        ? bossBarHTML(boss)
-        : `<div class="mcombat-pill"><span class="mcombat-badge" id="mcombat-badge">⚔ COMBAT LIVE</span><span class="mcombat-sub" id="mcombat-sub">${!gau && f && f.mod ? fmt(U.modText(f.mod)) : `${totalFoes} ${totalFoes === 1 ? 'foe' : 'foes'} active`}</span></div>`;
+      const slotHTML = boss ? bossBarHTML(boss) : '';
+      const liveInline = boss ? '' : `<div class="mcombat-inline"><span class="mcombat-badge" id="mcombat-badge">LIVE</span><span class="mcombat-sub" id="mcombat-sub">${!gau && f && f.mod ? fmt(U.modText(f.mod)) : `${totalFoes} ${totalFoes === 1 ? 'foe' : 'foes'}`}</span></div>`;
       return `<section class="deploy battle m-battle">
-        <div class="m-subhead hud"><div id="bhud" class="bhead hud-l"><b>${deployTitleHTML(gau, f)}</b><span class="clock">⏱ 0:00</span></div>
+        <div class="m-subhead hud"><div id="bhud" class="bhead hud-l"><b>${deployTitleHTML(gau, f)}</b><span class="clock">⏱ 0:00</span>${liveInline}</div>
           ${U.tutSpeedOn() ? '<div class="tutspeed" aria-hidden="true">⬆ Tap here to speed up the fight!</div>' : ''}${speedPills(!(U.battle && U.battle.gau))}</div>
         <div class="m-boardslot">${slotHTML}</div>
-        <div class="boardwrap"><canvas id="board"></canvas></div>
+        <div class="boardwrap"><canvas id="board"></canvas><div class="pause-ov" id="pause-ov" hidden><div class="pause-crest">PAUSED</div><button class="primary pause-resume" data-act="pause">${I('play')} Resume</button></div></div>
         <div class="bpanel"><div class="teamstrip v2" id="tstrip"></div>
           <div class="bph"><b>Enemies</b><span id="ecount" class="dim small"></span></div><div class="estrip" id="estrip"></div></div>
         <div id="info" class="info mini ${ui.info ? '' : 'empty'}">${infoHTML()}</div></section>`;
@@ -225,7 +226,7 @@
     return `<section class="deploy battle">
       <div class="hud"><div id="bhud" class="hud-l"></div>
         ${U.tutSpeedOn() ? '<div class="tutspeed" aria-hidden="true">⬆ Tap here to speed up the fight!</div>' : ''}${speedPills(!(U.battle && U.battle.gau))}</div>
-      <div class="boardwrap"><canvas id="board"></canvas></div>
+      <div class="boardwrap"><canvas id="board"></canvas><div class="pause-ov" id="pause-ov" hidden><div class="pause-crest">PAUSED</div><button class="primary pause-resume" data-act="pause">${I('play')} Resume</button></div></div>
       <div class="bpanel"><div class="teamstrip v2" id="tstrip"></div>
         <div class="bph"><b>Enemies</b><span id="ecount" class="dim small"></span></div><div class="estrip" id="estrip"></div></div>
       <div id="info" class="info mini ${ui.info ? '' : 'empty'}">${infoHTML()}</div></section>`;
@@ -314,7 +315,7 @@
         const c = document.createElement('span');
         c.className = 'ec' + (u.boss ? ' boss' : '') + (u.elite ? ' elite' : '');
         c.dataset.id = u.id;
-        c.innerHTML = `${img(u.key, u.boss ? 34 : 26, 'por')}<i><s></s></i>`;
+        c.innerHTML = `${img(u.key, u.boss ? 34 : 26, 'por')}<span class="es-meta"><b class="es-name">${esc(u.name)}</b><i><s></s></i></span>`;
         c.title = u.name;
         es.appendChild(c);
         rec = { el: c, bar: c.querySelector('s'), dead: null, w: '' };
@@ -396,11 +397,11 @@
         ${eloLine(r)}${spoils}${promo}${lostRun}
         <div class="rbody-cols">
           <div class="rcol-left">
-            <div class="rpanel-head"><span class="rp-title">STATS</span><span class="rp-sub">HERO PERFORMANCE</span></div>
+            <div class="rpanel-head single"><span class="rp-title">HERO PERFORMANCE</span></div>
             <div class="rheroes">${heroes}</div>${foes}
           </div>
           <div class="rcol-right">
-            <div class="rpanel-head"><span class="rp-title">RESULTS</span><span class="rp-sub">REWARDS</span></div>
+            <div class="rpanel-head single"><span class="rp-title">REWARDS</span></div>
             ${chips.length ? `<div class="rewards2">${chips.join('')}</div>` : ''}
             <div class="bar">
               <button class="rmorebtn" data-act="result-more">${ui.rmore ? 'Less' : I('chart') + ' Details'}</button>

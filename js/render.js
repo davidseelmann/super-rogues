@@ -206,40 +206,6 @@
       ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
       ctx.restore();
     }
-    if (o.deploy && o.tutZones) {
-      ctx.save();
-      const fSize = Math.max(9.5, Math.round(size * 0.34));
-      ctx.font = `800 ${fSize}px system-ui, sans-serif`;
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'center';
-      const drawPill = (label, cx, cy, bg, border, fg) => {
-        const w = ctx.measureText(label).width + 14, h = fSize + 7;
-        const x = Math.max(6, Math.min(v.w - w - 6, cx - w / 2)), y = Math.max(4, Math.min(v.h - h - 4, cy - h / 2));
-        ctx.fillStyle = bg; ctx.strokeStyle = border; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = fg; ctx.fillText(label, x + w / 2, y + h / 2 + 0.5);
-      };
-      const divY = hexScreen(v, 0, 4).y - size * 0.75 * K;
-      const botY = hexScreen(v, 3, 7).y + size * 0.52 * K;
-      const frontLbl = 'FRONT · Tanks & Melee';
-      const fw = ctx.measureText(frontLbl).width + 14;
-      const nearUnits = (W && W.units ? W.units : []).filter(u => !u.dead && !(o.hide && o.hide(u)) && (u.r === 4 || u.r === 5));
-      let bestCx = v.w * 0.5, bestClear = -1e9;
-      for (const frac of [0.5, 0.2, 0.8]) {
-        const rawCx = v.w * frac;
-        const clampedCx = Math.max(6 + fw / 2, Math.min(v.w - 6 - fw / 2, rawCx));
-        let minClear = 1e9;
-        for (const u of nearUnits) {
-          const ux = hexScreen(v, u.c, u.r).x;
-          const dist = Math.abs(ux - clampedCx) - (fw / 2 + size * 0.55);
-          if (dist < minClear) minClear = dist;
-        }
-        if (minClear > bestClear + 1) { bestClear = minClear; bestCx = clampedCx; }
-      }
-      drawPill(frontLbl, bestCx, divY + 1, 'rgba(6, 28, 22, 0.9)', 'rgba(52, 211, 153, 0.85)', '#6ee7b7');
-      drawPill('BACK · Ranged & Healers', v.w * 0.5, botY, 'rgba(8, 24, 44, 0.9)', 'rgba(56, 189, 248, 0.85)', '#7dd3fc');
-      ctx.restore();
-    }
     if (o.hoverHex && !tk[Hx.key(o.hoverHex.c, o.hoverHex.r)]) {
       const hh = o.hoverHex, pts = corners(v, hh.c, hh.r, size * 0.94);
       ctx.save();
@@ -1189,9 +1155,46 @@
     return { w, h };
   }
 
+  function drawZonePills(v, o, W) {
+    if (!o.deploy || !o.tutZones) return;
+    const { ctx, size } = v;
+    ctx.save();
+    const fSize = Math.max(9.5, Math.round(size * 0.34));
+    ctx.font = `800 ${fSize}px system-ui, sans-serif`;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    const drawPill = (label, cx, cy, bg, border, fg) => {
+      const w = ctx.measureText(label).width + 14, h = fSize + 7;
+      const x = Math.max(6, Math.min(v.w - w - 6, cx - w / 2)), y = Math.max(4, Math.min(v.h - h - 4, cy - h / 2));
+      ctx.fillStyle = bg; ctx.strokeStyle = border; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = fg; ctx.fillText(label, x + w / 2, y + h / 2 + 0.5);
+    };
+    const divY = hexScreen(v, 0, 4).y - size * 0.75 * K;
+    const botY = hexScreen(v, 3, 7).y + size * 0.52 * K;
+    const frontLbl = 'FRONT · Tanks & Melee';
+    const fw = ctx.measureText(frontLbl).width + 14;
+    const nearUnits = (W && W.units ? W.units : []).filter(u => !u.dead && !(o.hide && o.hide(u)) && (u.r === 4 || u.r === 5));
+    let bestCx = v.w * 0.5, bestClear = -1e9;
+    for (const frac of [0.5, 0.3, 0.7]) {
+      const rawCx = v.w * frac;
+      const clampedCx = Math.max(6 + fw / 2, Math.min(v.w - 6 - fw / 2, rawCx));
+      let minClear = 1e9;
+      for (const u of nearUnits) {
+        const ux = hexScreen(v, u.c, u.r).x;
+        const dist = Math.abs(ux - clampedCx) - (fw / 2 + size * 0.55);
+        if (dist < minClear) minClear = dist;
+      }
+      if (minClear > bestClear + 1) { bestClear = minClear; bestCx = clampedCx; }
+    }
+    drawPill(frontLbl, bestCx, divY + 1, 'rgba(6, 28, 22, 0.94)', 'rgba(52, 211, 153, 0.88)', '#6ee7b7');
+    drawPill('BACK · Ranged & Healers', v.w * 0.5, botY, 'rgba(8, 24, 44, 0.94)', 'rgba(56, 189, 248, 0.85)', '#7dd3fc');
+    ctx.restore();
+  }
+
   const _k = {
     K, TT, royal, proj, hexScreen, corners, path, unitPos, glide,
-    drawBoard, bossTiles, drawCoach, drawTerrain, drawUnit, deadTicks
+    drawBoard, drawZonePills, bossTiles, drawCoach, drawTerrain, drawUnit, deadTicks
   };
   B.Render = { setup, draw: null, drawPedestal, hexAt, hexScreen, skin: null, _k };
 })(typeof window !== "undefined" ? window : globalThis);

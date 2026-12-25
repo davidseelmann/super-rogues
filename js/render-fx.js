@@ -4,7 +4,7 @@
   const Hx = B.Hex;
   const {
     K, TT, royal, proj, hexScreen, corners, path, unitPos, glide,
-    drawBoard, bossTiles, drawCoach, drawTerrain, drawUnit, deadTicks
+    drawBoard, drawZonePills, bossTiles, drawCoach, drawTerrain, drawUnit, deadTicks
   } = B.Render._k;
   function draw(v, W, T, o = {}) {
     muted = !!o.mute;
@@ -167,6 +167,7 @@
     for (const x of (W.terrain || [])) if (x.k !== 'pond') us.push({ x, p: hexScreen(v, x.c, x.r), fade: x.k !== 'rock' && W.units.some(u => !u.dead && u.r === x.r - 1 && Hx.dist(u, x) === 1) });
     us.sort((a, b) => a.p.y - b.p.y);
     for (const e of us) if (e.x) drawTerrain(v, e.x, e.fade); else drawUnit(v, W, e.u, e.p, T, o, dt);
+    if (drawZonePills) drawZonePills(v, o, W);
 
     for (const item of us) {
       if (item.u && !item.u.dead) {

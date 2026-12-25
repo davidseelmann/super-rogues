@@ -832,22 +832,70 @@ body:not(.desk) .teamstrip.v2 .ts i.dm {
 
 /* Compact ENEMIES strip — avoid giant empty box */
 body:not(.desk) .estrip {
-  padding: 6px 8px !important;
+  padding: 5px 8px !important;
   min-height: 0 !important;
   background: linear-gradient(180deg, #171929 0%, #10121f 100%) !important;
   border: 1px solid rgba(229, 72, 93, 0.28) !important;
   border-radius: 12px !important;
   display: flex !important;
   flex-wrap: wrap !important;
-  gap: 8px !important;
+  gap: 6px 10px !important;
 }
 
-body:not(.desk) .estrip .es {
-  flex: 1 1 120px !important;
+body:not(.desk) .estrip .ec {
+  flex: 1 1 115px !important;
   display: flex !important;
   align-items: center !important;
-  gap: 8px !important;
+  gap: 6px !important;
   width: auto !important;
+  flex-direction: row !important;
+}
+
+body:not(.desk) .estrip .ec .es-meta {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+}
+
+body:not(.desk) .estrip .ec .es-name {
+  font: 700 10.5px/1 var(--fun) !important;
+  color: #f1f5f9 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+body:not(.desk) .estrip .ec i {
+  width: 100% !important;
+  height: 6px !important;
+  border-radius: 999px !important;
+  background: #090b14 !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+
+body:not(.desk) .estrip .ec i s {
+  display: block !important;
+  height: 100% !important;
+  background: linear-gradient(90deg, #dc2626 0%, #fb7185 100%) !important;
+  border-radius: 999px !important;
+}
+
+body:not(.desk) section.deploy.m-battle .bpanel {
+  gap: 4px !important;
+  padding: 4px 0 !important;
+}
+
+body:not(.desk) section.deploy.m-battle .bph {
+  margin: 2px 2px 0 !important;
+}
+
+body:not(.desk) section.deploy.m-battle #info.info.mini:not(.empty) {
+  padding: 5px 8px !important;
+  margin-top: 2px !important;
+  font-size: 11px !important;
 }
 
 /* ---------- Post-Battle Result (12-battle-result) — Winged Crest ---------- */

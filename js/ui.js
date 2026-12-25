@@ -125,7 +125,9 @@
         pb.setAttribute('aria-label', U.battle.paused ? 'Resume battle' : 'Pause battle');
       }
       const mb = document.getElementById('mcombat-badge');
-      if (mb) { mb.textContent = U.battle.paused ? 'PAUSED' : '⚔ COMBAT LIVE'; mb.classList.toggle('paused', !!U.battle.paused); }
+      if (mb) { mb.textContent = U.battle.paused ? 'PAUSED' : 'LIVE'; mb.classList.toggle('paused', !!U.battle.paused); }
+      const ov = document.getElementById('pause-ov');
+      if (ov) ov.hidden = !U.battle.paused;
     },
     skip: () => {
       const gau = (U.battle && U.battle.gau) || (U.run && U.run.cur && U.run.cur.type === 'gauntlet');
