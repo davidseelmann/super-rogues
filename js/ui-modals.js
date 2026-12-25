@@ -27,7 +27,7 @@
     const microStat = it => {
       if (!it || !it.desc) return '';
       const part = it.desc.split(',')[0].trim();
-      return esc(part.length > 22 ? part.slice(0, 21) + '…' : part);
+      return esc(part.length > 18 ? part.slice(0, 17).replace(/\s+\S*$/, '') + '…' : part);
     };
     const socks = [];
     for (let i = 0; i < maxSlots(h); i++) {
@@ -43,8 +43,9 @@
     const pages = Math.max(1, Math.ceil(order.length / GEAR_PAGE)), pg = Math.min(ui.gPage || 0, pages - 1);
     const tiles = order.slice(pg * GEAR_PAGE, (pg + 1) * GEAR_PAGE).map(i => { const id = U.run.bag[i], it = ITEM[id], on = sel && sel.k === 'b' && sel.i === i, fits = Run.canEquip(U.run, h, id);
       return `<button class="gitem ${on ? 'on' : ''} ${fits ? '' : 'nofit'}" style="--tier:${TIER_COLOR[it.tier]}" data-act="gear-pick" data-arg="b:${i}" data-drag="b:${i}" aria-label="${esc(it.name)}">${ico('item', id, 42)}<span>${esc(shortName(it.name))}</span><small class="gitem-stat">${microStat(it)}</small></button>`; }).join('');
-    let det = '';
+    let det = '', hasEquipCta = false;
     if (sel && sel.k === 'b' && U.run.bag[sel.i]) {
+      hasEquipCta = true;
       const id = U.run.bag[sel.i], it = ITEM[id], same = h.items.findIndex(x => ITEM[x].type === it.type), full = same < 0 && h.items.length >= sl;
       const worst = full ? h.items.reduce((w, x, j) => RANK(x) < RANK(h.items[w]) ? j : w, 0) : -1;
       const label = same >= 0 ? `Swap for ${esc(shortName(ITEM[h.items[same]].name))}` : full ? `Swap for ${esc(shortName(ITEM[h.items[worst]].name))}` : `Put on ${esc(d.name)}`;
@@ -60,13 +61,13 @@
       <div class="gstage" data-drop="hero:${h.uid}">
         <button class="gart" data-act="hero-info" data-arg="${h.uid}" aria-label="${esc(d.name)}: see the hero"><img src="${por(h.key, 104, true)}" alt=""><span class="glv">Lv ${h.lvl}</span>${I('info', 'gi')}</button>
         <div class="gside"><div class="gstats"><span data-st="hp" data-act="stat-info" data-arg="hp" role="button" tabindex="0" title="Health">${I('heart')}<b>${st.hp}</b></span><span data-st="atk" data-act="stat-info" data-arg="atk" role="button" tabindex="0" title="Attack">${I('sword')}<b>${st.atk}</b></span><span data-st="ap" data-act="stat-info" data-arg="ap" role="button" tabindex="0" title="Magic (AP)"><i class="g-ap">✦</i><b>${st.ap}</b></span></div>
-          <div class="gstats-sub"><span title="Defense">⛨ <b>${st.armor}</b></span><span title="Attacks per second">» <b>${st.as}</b></span><span title="Range (hexes)">➶ <b>${st.range}</b></span></div>
+          <div class="gstats-sub"><span title="Defense">⛨<small>DEF</small><b>${st.armor}</b></span><span title="Attacks per second">»<small>SPD</small><b>${st.as}</b></span><span title="Range (hexes)">➶<small>RNG</small><b>${st.range}</b></span></div>
           <div class="gsockets n${Math.min(maxSlots(h), 6)}">${socks.join('')}</div>${sets ? `<div class="gsets">${sets}</div>` : ''}</div>
       </div>
       ${det}
       <div class="gbag" data-drop="bag"><div class="gbh"><b>Bag</b><span>${U.run.bag.length}</span>${pages > 1 ? `<span class="grow"></span><button class="gpg" data-act="gear-page" data-arg="-1" ${pg ? '' : 'disabled'} aria-label="Previous">${I('back')}</button><span>${pg + 1}/${pages}</span><button class="gpg" data-act="gear-page" data-arg="1" ${pg < pages - 1 ? '' : 'disabled'} aria-label="Next">${I('arrow')}</button>` : ''}</div>
         <div class="gbgrid">${tiles || `<p class="dim small">Empty</p>`}</div></div>
-      <div class="bar gbar"><button class="gauto ${autoOn() ? 'on' : ''}" data-act="gear-auto" ${U.run.bag.length || U.run.heroes.some(h => h.items.length) ? '' : 'disabled'}>${I('bolt')} Auto-equip${autoOn() ? '<i class="gon">ON</i>' : ''}</button><button class="primary" data-act="close">Done</button></div>`;
+      <div class="bar gbar"><button class="gauto ${autoOn() ? 'on' : ''}" data-act="gear-auto" ${U.run.bag.length || U.run.heroes.some(h => h.items.length) ? '' : 'disabled'}>${I('bolt')} Auto-equip${autoOn() ? '<i class="gon">ON</i>' : ''}</button><button class="${hasEquipCta ? 'gdone' : 'primary'}" data-act="close">Done</button></div>`;
   }
   function openGear() { openModal(gearHTML()); ui.modal = 'gear'; const sh = $('#modal .sheet'); if (sh) { sh.classList.add('gearsheet'); sh.classList.toggle('is-hero-info', !!(ui.heroInfo && U.run && U.run.heroes.some(h => h.uid === ui.heroInfo))); } }
   // put a bag item on hero uid: same type = swap; full = replaces the socket j (or the weakest one); returns the socket it went into
@@ -275,8 +276,12 @@
         <span class="xpbar big"><i style="width:${lvl > max ? 100 : Math.round(100 * inLv / per)}%"></i></span>
         <span class="small">${lvl > max ? `${xp} XP · every reward unlocked` : `${inLv}/${per} XP to level ${lvl + 1}`}</span></div></div>
       <div class="roadmap" id="roadmap">${nodes}</div>
-      <p class="small xpways">Every game: 🎮 +${X.played} for playing · ⚔️ +${X.fight} per fight won · 👹 +${X.boss} per boss beaten · 🏆 +${X.reached} for completing the run · 🤺 +${X.duel} per Gauntlet floor won · 👑 +${X.champion} for the Gauntlet crown. Each level needs a bit more XP than the last.</p>
-      <p class="small xpways">Bonus firsts: ⭐ first PvE clear with each hero +${B.ACCOUNT.heroClear} <span class="dim">(${me.cleared | 0}/${Object.keys(HEROES).length})</span> · 👹 each boss beaten the first time +${B.ACCOUNT.boss} <span class="dim">(${me.bosses | 0}/${Object.keys(B.BOSSES).length})</span> · 💎 +${B.ACCOUNT.crownXp} per crown spent${hasPerk('xp2') ? ' · <b class="kw-gold">✨ Double XP on</b>' : ''}</p></div>`;
+      <div class="xpnote-grid">
+        <span>🎮 Play <b>+${X.played}</b></span><span>⚔ Fight <b>+${X.fight}</b></span>
+        <span>👹 Boss <b>+${X.boss}</b></span><span>🏆 Clear <b>+${X.reached}</b></span>
+        <span>🤺 Floor <b>+${X.duel}</b></span><span>👑 Crown <b>+${X.champion}</b></span>
+        <span class="xng-full">Firsts: ⭐ Hero +${B.ACCOUNT.heroClear} (${me.cleared | 0}/${Object.keys(HEROES).length}) · 👹 Boss +${B.ACCOUNT.boss} (${me.bosses | 0}/${Object.keys(B.BOSSES).length}) · 💎 +${B.ACCOUNT.crownXp}/crown${hasPerk('xp2') ? ' · <b class="kw-gold">✨ 2× XP</b>' : ''}</span>
+      </div></div>`;
   }
   // two tabs, you and the ranking;
   // the ranking is by league, then league points (LP)
@@ -332,7 +337,7 @@
     const link = a.account && a.code ? location.origin + '/?ref=' + a.code : '';
     return `<div class="shead"><b>${I('crown')} Crown Shop</b><button data-act="close">✕</button></div>
       <div class="wallet"><span class="wc">👑</span><div><b>${a.crowns | 0}</b> crown${(a.crowns | 0) === 1 ? '' : 's'}<span class="small dim">Season ${season} · ${days} day${days === 1 ? '' : 's'} left</span></div></div>
-      ${a.account ? '' : '<p class="small center dim">Your account starts when your first game ends. Then crowns, unlocks and your invite link live here.</p>'}
+      ${a.account ? '' : '<p class="small center dim shop-acct-note">Your account starts when your first game ends. Then crowns, unlocks and your invite link live here.</p>'}
       ${a.account ? (ui.redeemOpen ? `<form class="row redeem" data-form="redeem"><input name="code" maxlength="40" placeholder="Code" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Redeem</button></form>` : '<div class="center"><button class="linkbtn redeemb" data-act="redeem-open">🎟 Redeem a code</button></div>') : ''}
       <div class="stabs">${[['perks', 'Perks'], ['style', 'Style'], ['king', 'King'], ['earn', 'Earn'], ['invite', 'Invite']].map(([id, n]) => `<button class="${(ui.shopTab || 'perks') === id ? 'on' : ''}" data-act="shop-tab" data-arg="${id}">${n}</button>`).join('')}</div>
       ${(ui.shopTab || 'perks') === 'earn' ? `<h3>Earn crowns</h3>
@@ -383,9 +388,10 @@
       : `<div class="klock"><span class="hi">👑</span><b>King Tier</b><p class="small">Kings also see ${p.own ? 'your' : "this player's"} most played heroes, best win rate heroes and the wins and losses of ${p.own ? 'your' : 'their'} ghosts.</p>${p.own ? '' : '<button data-act="shop">👑 Crown Shop</button>'}</div>`;
     return `<div class="shead"><b>${I('user')} Profile</b><button data-act="close">✕</button></div>
       <div class="prof" style="--lc:${l.color};--lh:${l.hi}">
-        <div class="phead"><span class="pwho">${avatarHTML(p.avatar, p.code, 76)}${emblem(p.league, 30)}</span><div><b class="pname">${p.king ? '<span class="kingmark" title="King Tier">👑</span>' : ''}${esc(p.name)} <span class="lvb sm" title="Account level">${p.level || 1}</span></b>${p.title ? `<span class="ptitle">${esc(p.title)}</span>` : ''}<span class="pl1" style="color:${l.hi}">${l.name} league</span>
-          <span class="small dim">${p.league >= top ? `${p.lp} LP` : `${p.lp}/${R.step} LP`} · Season ${p.season}${since ? ' · since ' + since : ''}</span>${p.own ? `<button class="avedit" data-act="avatar-pick">${I('user')} Change picture</button>` : ''}</div></div>
-        ${p.taunt ? `<div class="pbubble">${esc(p.taunt)}</div>` : p.own ? `<button class="linkbtn ptaunt" data-act="shop-tab" data-arg="style">💬 Pick a taunt (Crown Shop)</button>` : ''}
+        <div class="phead"><span class="pwho">${avatarHTML(p.avatar, p.code, 68)}${emblem(p.league, 28)}</span><div><b class="pname">${p.king ? '<span class="kingmark" title="King Tier">👑</span>' : ''}${esc(p.name)} <span class="lvb sm" title="Account level">${p.level || 1}</span></b>${p.title ? `<span class="ptitle">${esc(p.title)}</span>` : ''}<span class="pl1" style="color:${l.hi}">${l.name} league</span>
+          <span class="small dim">${p.league >= top ? `${p.lp} LP` : `${p.lp}/${R.step} LP`} · Season ${p.season}${since ? ' · since ' + since : ''}</span></div></div>
+        ${p.taunt ? `<div class="pbubble">${esc(p.taunt)}</div>` : ''}
+        ${p.own ? `<div class="pactions"><button class="avedit" data-act="avatar-pick">${I('user')} Change picture</button>${p.taunt ? '' : `<button class="linkbtn ptaunt" data-act="shop-tab" data-arg="style">💬 Pick a taunt</button>`}</div>` : ''}
         <div class="pfollow">${!p.own ? `<button class="follow ${p.followed ? 'on' : 'primary'}" data-act="follow" data-arg="${esc(p.code)}">${p.followed ? '✓ Following' : '+ Follow'}</button>` : ''}<small id="pfcount">${followText(p)}</small></div>
         ${p.h2h ? `<div class="h2h"><span>You vs ${esc(p.name)}</span><b class="win">${p.h2h.w}</b><i>–</i><b class="lose">${p.h2h.l}</b><small>${p.h2h.w + p.h2h.l ? 'duels between you two' : 'no duel between you two yet'}</small></div>` : ''}
         <div class="pstats">${stat(`${flameHTML(p.streak == null ? 1 : p.streak)} <small>best ${p.bstreak == null ? 1 : p.bstreak}</small>`, 'Win streak')}${stat(p.trophies ? '🏆 ' + p.trophies.n : '—', 'Trophies')}${stat(p.titles || '—', 'Runs completed')}<button class="pstatb" data-act="achs-open"><b>🏅 ${(p.achs || []).length}/${B.ACHIEVEMENTS.length}</b><span>Achievements ›</span></button>

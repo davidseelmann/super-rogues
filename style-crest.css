@@ -319,7 +319,7 @@ body:not(.desk) .title.home {
   display: block;
   text-align: center;
   font: 600 9.5px/1.2 system-ui, sans-serif;
-  color: rgba(157, 176, 209, 0.58) !important;
+  color: rgba(173, 191, 224, 0.74) !important;
   padding: 2px 0 3px !important;
   letter-spacing: 0.4px;
 }
@@ -384,34 +384,55 @@ body:not(.desk) .title.home {
 }
 
 .tsw {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  width: 34px;
-  height: 19px;
-  padding: 2px;
+  justify-content: flex-end;
+  width: 48px;
+  height: 22px;
+  padding: 2px 6px 2px 3px;
   border-radius: 999px;
   background: #090e1c;
-  border: 1px solid rgba(148, 163, 184, 0.35);
+  border: 1px solid rgba(148, 163, 184, 0.36);
   transition: background 0.2s, border-color 0.2s;
   flex-shrink: 0;
 }
 
+.tsw .tsw-txt {
+  font: 800 8.5px/1 var(--fun);
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
 .tsw i {
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
   display: block;
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #64748b;
   transition: transform 0.2s, background 0.2s;
 }
 
 .mtog.is-on .tsw {
-  background: rgba(40, 201, 126, 0.24);
+  justify-content: flex-start;
+  padding: 2px 3px 2px 7px;
+  background: rgba(40, 201, 126, 0.22);
   border-color: rgba(40, 201, 126, 0.72);
 }
 
+.mtog.is-on .tsw .tsw-txt {
+  color: #6ee7b7;
+}
+
 .mtog.is-on .tsw i {
-  transform: translateX(15px);
+  transform: translate(26px, -50%);
   background: #28c97e;
   box-shadow: 0 0 6px rgba(40, 201, 126, 0.7);
 }
@@ -445,7 +466,7 @@ body:not(.desk) .title.home {
   margin: 0 !important;
   padding: 0 !important;
   font-size: 11px !important;
-  color: rgba(157, 176, 209, 0.65) !important;
+  color: rgba(173, 191, 224, 0.8) !important;
 }
 
 /* ---------- Daily Quests Sheet (03-quests) ---------- */

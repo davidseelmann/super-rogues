@@ -191,7 +191,6 @@
             ${emblem(lgi, 64)}
           </div>
           <div class="crest-tier-title">${l.name.toUpperCase()} TIER</div>
-          <div class="vmfoot crest-lp-foot">${foot}</div>
         </div>
 
         <div class="lp-right-panel">
@@ -326,27 +325,26 @@
       <!-- Top Tier: Account Level & XP Card -->
       <div class="xp-top-card">
         <div class="xp-top-main">
-          <div class="xp-left-col">
-            <div class="xp-level-crest">
-              ${levelBadgeSVG}
-              <div class="crest-text-overlay">
-                <span class="crest-num" id="xplv">${S.lvl}</span>
-                <span class="crest-lbl">LEVEL</span>
+          <div class="xp-head-row">
+            <div class="xp-left-col">
+              <div class="xp-level-crest">
+                ${levelBadgeSVG}
+                <div class="crest-text-overlay">
+                  <span class="crest-num" id="xplv">${S.lvl}</span>
+                  <span class="crest-lbl">LEVEL</span>
+                </div>
+              </div>
+              <div class="xp-title-grp">
+                <div class="xp-title-row">
+                  <span class="spark-ico">✨</span>
+                  <h3 class="xp-heading">Account XP</h3>
+                  <button class="ladb sm xp-trophy-btn" data-act="scores" aria-label="Ladder">${I('trophy')}</button>
+                </div>
               </div>
             </div>
-            <div class="xp-title-grp">
-              <div class="xp-title-row">
-                <span class="spark-ico">✨</span>
-                <h3 class="xp-heading">Account XP</h3>
-                <button class="ladb sm xp-trophy-btn" data-act="scores" aria-label="Ladder">${I('trophy')}</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="xp-right-col">
             <div class="xp-gain-val"><span id="xpbig">${done ? '+' + got : '+0'}</span> XP</div>
-            ${log.length ? `<ul class="xp-pills-row xplines">${xpChips(log).map((c, i) => `<li class="xp-chip-pill" style="--i:${i}" title="${esc(c.why.join(' · '))}"><i>${XP_ICON[c.k] || '✨'}</i> <b>${esc(c.name)}</b> <span class="chip-add">+${c.xp}</span></li>`).join('')}</ul>` : note ? `<p class="small dim">${note}</p>` : ''}
           </div>
+          ${log.length ? `<ul class="xp-pills-row xplines">${xpChips(log).map((c, i) => `<li class="xp-chip-pill" style="--i:${i}" title="${esc(c.why.join(' · '))}"><span><i>${XP_ICON[c.k] || '✨'}</i> <b>${esc(c.name)}</b></span> <span class="chip-add">+${c.xp}</span></li>`).join('')}</ul>` : note ? `<p class="small dim">${note}</p>` : ''}
         </div>
 
         <!-- Full-Width Horizontal XP Progress Bar -->

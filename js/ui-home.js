@@ -89,7 +89,7 @@
   function homeMenuHTML() {
     const L = B.levelProgress(acct.axp || 0), u = nextUnlock(L.lvl), on = !!(B.Sfx && B.Sfx.on), mOn = !!(B.Sfx && B.Sfx.musicOn), hOn = !!(B.Sfx && B.Sfx.hapticsOn), tOn = !!U.guideOn();
     const row = (act, icon, t, s) => `<button class="mrow" data-act="${act}">${I(icon)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${I('arrow', 'chev')}</button>`;
-    const tog = (act, icon, label, isOn) => `<button class="mtog ${isOn ? 'is-on' : ''}" data-act="${act}" aria-pressed="${isOn}"><span class="mtog-l">${I(icon)}<span>${label}</span></span><span class="tsw" aria-hidden="true"><i></i></span></button>`;
+    const tog = (act, icon, label, isOn) => `<button class="mrow mtog ${isOn ? 'is-on' : ''}" data-act="${act}" aria-pressed="${isOn}"><span class="mtog-l">${I(icon)}<span>${label}</span></span><span class="tsw"><em class="tsw-txt">${isOn ? 'On' : 'Off'}</em><i></i></span></button>`;
     return `<div class="shead"><b>Menu</b><button data-act="close" aria-label="Close">✕</button></div><div class="mlist">
       <div class="mpair"><button class="mrow sub" data-act="howto">${I('help')}<span><b>How to play</b></span></button><button class="mrow sub" data-act="codex">${I('user')}<span><b>Heroes</b></span></button></div>
       <div class="msect-lbl">Play &amp; Account</div>

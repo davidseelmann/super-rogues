@@ -624,7 +624,7 @@
     return `<section class="title towerscr gate"><h2 class="sc gtitle">The Gauntlet</h2>
       <p class="gsub">Duel against real player ghost squads, scaling tougher each floor. Reach the pinnacle to dethrone the Champion.</p>${towerArt(T)}
       <ul class="trules"><li>🏰 <b>Tiered Glory:</b> Each floor won grants LP matching its level (Floor 3 = +3 LP)</li><li>🛡 <b>Zero Risk:</b> Falling incurs zero penalty; your squad joins the tower as a ghost defender</li>${champCard()}</ul>
-      ${acct.account && !isDefaultName(acct.name) ? '' : `<input id="tname" class="tname" maxlength="16" placeholder="Your name on the ladder" value="${esc(myName())}" aria-label="Your name on the ladder">`}
+      ${acct.account && !isDefaultName(acct.name) ? '' : `<div class="tname-wrap"><input id="tname" class="tname" maxlength="16" placeholder="Your name on the ladder" value="${esc(myName())}" aria-label="Your name on the ladder"><span class="tname-edit" aria-hidden="true">✎</span></div>`}
       <div class="overbar two"><button data-act="tower-skip">Skip</button><button class="primary big cta" data-act="tower-enter" ${ui.towerBusy ? 'disabled' : ''}>${I('trophy')} Enter the Gauntlet</button></div></section>`;
   }
   function towerAnswer(r, res) {
