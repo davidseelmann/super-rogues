@@ -24,7 +24,8 @@
     const qReady = (dq.claimableCount | 0) > 0;
     const qAllDone = dq.items && dq.items.length > 0 && dq.claimedCount >= dq.items.length && !dq.streakReady;
     const qPct = Math.min(100, Math.round(100 * (nextQ.cur || 0) / Math.max(1, nextQ.goal || 1)));
-    const qSub = qReady ? `Claim reward${dq.claimableCount > 1 ? 's (' + dq.claimableCount + ')' : '!'}` : qAllDone ? 'All done today!' : `${nextQ.desc} [${Math.min(nextQ.cur || 0, nextQ.goal || 1)}/${nextQ.goal || 1}]`;
+    const qSub = qReady ? `Claim reward${dq.claimableCount > 1 ? 's (' + dq.claimableCount + ')' : '!'}` : qAllDone ? 'All done today!' : `${nextQ.desc}`;
+    const qBadge = (!qReady && !qAllDone) ? `<span class="qp-badge">${Math.min(nextQ.cur || 0, nextQ.goal || 1)}/${nextQ.goal || 1}</span>` : '';
     if (B.SpriteManager && B.SpriteManager.preload) B.SpriteManager.preload(squadKeys());
     return `<section class="title home">
       <div class="menu-ambient" aria-hidden="true">
@@ -41,7 +42,7 @@
         <button class="giveup" data-act="give-up">${I('flag')} Give up</button>`
         : `<button class="primary big cta play" data-act="new-run"><span>${I('play')} Play</span></button>`}
         <a href="#" class="quest-pill ${qReady ? 'done claimable' : qAllDone ? 'done' : ''}" data-act="quests" aria-label="Daily Quests: ${esc(qSub)}">
-          <span class="qp-body"><b>${qReady ? 'Quest Ready!' : 'Daily Quests'}</b><small>${esc(qSub)}</small><span class="qp-bar"><i style="width:${qReady || qAllDone ? 100 : qPct}%"></i></span></span>
+          <span class="qp-body"><b>${qReady ? 'Quest Ready!' : 'Daily Quests'}</b><small>${esc(qSub)}${qBadge}</small><span class="qp-bar"><i style="width:${qReady || qAllDone ? 100 : qPct}%"></i></span></span>
           <span class="qp-chest">${I('chest')}</span>
         </a>
       </div>
@@ -71,7 +72,7 @@
     const wonList = wonHeroKeys();
     const unlockedCount = allKeys.filter(k => !lockedSet.has(k)).length;
     const list = allKeys.filter(k => entry[2].includes(HEROES[k].role));
-    return `<div class="shead"><b>${I('user')} Heroes <span class="dim small">${unlockedCount}/${allKeys.length}</span></b><button data-act="close" aria-label="Close">✕</button></div>
+    return `<div class="shead"><b>${I('user')} Heroes <span class="dim small">${unlockedCount}/${allKeys.length} unlocked</span></b><button data-act="close" aria-label="Close">✕</button></div>
       <div class="tabs codex-tabs">${CODEX_TABS.map(([id, label]) => `<button data-act="codex-tab" data-arg="${id}" class="${id === tab ? 'on' : ''}">${label}</button>`).join('')}</div>
       <div class="codex-grid">${list.map(k => {
         const h = HEROES[k], lck = lockedSet.has(k), ulv = unlockLv[k] || 2;
@@ -86,24 +87,25 @@
       }).join('')}</div>`;
   }
   function homeMenuHTML() {
-    const L = B.levelProgress(acct.axp || 0), u = nextUnlock(L.lvl), on = B.Sfx && B.Sfx.on, mOn = B.Sfx && B.Sfx.musicOn, hOn = B.Sfx && B.Sfx.hapticsOn;
+    const L = B.levelProgress(acct.axp || 0), u = nextUnlock(L.lvl), on = !!(B.Sfx && B.Sfx.on), mOn = !!(B.Sfx && B.Sfx.musicOn), hOn = !!(B.Sfx && B.Sfx.hapticsOn), tOn = !!U.guideOn();
     const row = (act, icon, t, s) => `<button class="mrow" data-act="${act}">${I(icon)}<span><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${I('arrow', 'chev')}</button>`;
+    const tog = (act, icon, label, isOn) => `<button class="mtog ${isOn ? 'is-on' : ''}" data-act="${act}" aria-pressed="${isOn}"><span class="mtog-l">${I(icon)}<span>${label}</span></span><span class="tsw" aria-hidden="true"><i></i></span></button>`;
     return `<div class="shead"><b>Menu</b><button data-act="close" aria-label="Close">✕</button></div><div class="mlist">
       <div class="mpair"><button class="mrow sub" data-act="howto">${I('help')}<span><b>How to play</b></span></button><button class="mrow sub" data-act="codex">${I('user')}<span><b>Heroes</b></span></button></div>
-      <div class="msep"></div>
+      <div class="msect-lbl">Play &amp; Account</div>
       ${row('quests', 'calendar', 'Daily Quests & Challenge', 'Earn Crowns, XP & streak chest')}
       ${row('player-tab', 'star', 'Level ' + L.lvl + ' rewards', u ? 'Next: ' + esc(unlockName(u)) + ' at level ' + u.lvl : 'Every reward unlocked')}
       ${row('my-profile', 'user', 'Profile', esc(acct.account && acct.name ? acct.name : 'You'))}
       ${row('shop', 'crown', 'Crown Shop', (acct.crowns | 0) + ' crown' + ((acct.crowns | 0) === 1 ? '' : 's'))}
       ${row('scores', 'trophy', 'Ladder', 'Top players and leagues')}
-      <div class="mpair"><button class="mrow sub" data-act="stats">${I('chart')}<span><b>Balance stats</b></span></button><button class="mrow sub" data-act="tutorial">${I('help')}<span><b>Tutorial: ${U.guideOn() ? 'On' : 'Off'}</b></span></button></div>
-      <div class="msep"></div>
-      <div class="mpair">
-        <button class="mrow sub" data-act="sound">${I(on ? 'sound' : 'mute')}<span><b>SFX: ${on ? 'On' : 'Off'}</b></span></button>
-        <button class="mrow sub" data-act="music">${I('music')}<span><b>Music: ${mOn ? 'On' : 'Off'}</b></span></button>
+      <div class="msect-lbl">Settings</div>
+      <div class="mtoggle-grid">
+        ${tog('tutorial', 'help', 'Tutorial', tOn)}
+        ${tog('sound', on ? 'sound' : 'mute', 'SFX', on)}
+        ${tog('music', 'music', 'Music', mOn)}
+        ${tog('haptics', 'vibe', 'Haptics', hOn)}
       </div>
-      ${row('haptics', 'vibe', 'Haptics', hOn ? 'On' : 'Off')}
-      <div class="mver">Super Rogues · ${APP_VER}</div></div>`;
+      <div class="mfoot-row"><button class="mrow sub" data-act="stats">${I('chart')}<span><b>Balance stats</b></span></button><span class="mver">Super Rogues · ${APP_VER}</span></div></div>`;
   }
   // the Squad Pedestal Diorama: 7-hex floating cluster showcasing the player's squad idle-animating smoothly
   const trailer = { W: null, view: null, cv: null, raf: 0, last: 0, acc: 0, overAt: 0, end: null, keys: null };
@@ -191,13 +193,13 @@
           <button type="button" class="dd-info" data-act="hero-peek" data-arg="${k}" aria-label="Details for ${esc(d.name)}" title="Hero details">${I('info')}</button>
           <div class="draft-drawer">
             <b class="dd-name">${esc(d.name)}</b>
-            <span class="dd-role">${esc(roleTxt)}</span>
+            <span class="dd-role"><span class="dr-full">${esc(roleTxt)}</span><span class="dr-short">${esc(d.role)}</span></span>
             <div class="dd-extra">
               <p class="dd-desc">${esc(d.tag || plainAb(d.abDesc) || '')}</p>
               <div class="dd-stats">
-                <span class="dd-stat dd-hp" title="Health" aria-label="Health ${Math.round(d.hp || 0)}"><em>${I('heart')}</em><b>${Math.round(d.hp || 0)}</b></span>
-                <span class="dd-stat dd-atk" title="Attack" aria-label="Attack ${Math.round(d.atk || 0)}"><em>${I('swords')}</em><b>${Math.round(d.atk || 0)}</b></span>
-                <span class="dd-stat dd-rng" title="Attack Distance" aria-label="Distance ${d.range || 1}"><em>${I('range')}</em><b>${d.range || 1}</b></span>
+                <span class="dd-stat dd-hp" title="Health" aria-label="Health ${Math.round(d.hp || 0)}"><em>${I('heart')}</em><small class="st-lbl">HP</small><b>${Math.round(d.hp || 0)}</b></span>
+                <span class="dd-stat dd-atk" title="Attack" aria-label="Attack ${Math.round(d.atk || 0)}"><em>${I('swords')}</em><small class="st-lbl">ATK</small><b>${Math.round(d.atk || 0)}</b></span>
+                <span class="dd-stat dd-rng" title="Attack Distance" aria-label="Distance ${d.range || 1}"><em>${I('range')}</em><small class="st-lbl">RNG</small><b>${d.range || 1}</b></span>
               </div>
             </div>
           </div>

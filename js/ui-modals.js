@@ -473,7 +473,10 @@
     const SR = B.DAILY_STREAK_REWARD || { days: 7, xp: 60, crowns: 15 };
     const streakDays = dq.streak ? dq.streak.days | 0 : 0;
     const streakClaimed = !!(dq.streak && dq.streak.chestClaimedDay === dq.day);
-    const pips = Array.from({ length: SR.days || 7 }, (_, i) => `<i class="qpip ${i < streakDays ? 'on' : ''}">${i + 1}</i>`).join('');
+    const pips = Array.from({ length: SR.days || 7 }, (_, i) => {
+      const n = SR.days || 7, isLast = i === n - 1, done = i < streakDays, isNext = i === streakDays && !streakClaimed;
+      return `<i class="qpip ${done ? 'on' : ''} ${isNext ? 'next' : ''} ${isLast ? 'chest-day' : ''}">${isLast && !done ? '🎁' : i + 1}</i>`;
+    }).join('');
     const rows = dq.items.map(q => {
       const pctW = Math.min(100, Math.round(100 * q.cur / Math.max(1, q.goal)));
       const act = q.claimed ? '<span class="qdone">Done ✓</span>'
@@ -491,7 +494,7 @@
     const streakAct = streakClaimed ? '<span class="qdone">Claimed ✓</span>'
       : dq.streakReady ? '<button class="primary qclaim" data-act="streak-claim">Claim Chest</button>'
       : `<span class="qprog">${streakDays}/${SR.days || 7}</span>`;
-    const dcBest = dc.won ? 'Cleared today ✓' : dc.bestDay ? `Best: Day ${dc.bestDay}` : 'Shared seed · Everyone gets the same path';
+    const dcBest = dc.won ? 'Cleared today ✓' : dc.bestDay ? `Best: Day ${dc.bestDay}` : 'Same path for everyone';
     return `<div class="shead"><b>${I('calendar')} Daily Quests</b><button data-act="close" aria-label="Close">✕</button></div>
       <div class="qstreak">
         <div class="qstreak-top"><div><b>7-Day Streak Chest</b><div class="qdesc">${streakDays}/${SR.days || 7} days · Chest: +${SR.xp} XP &amp; 👑 ${SR.crowns}</div></div><div class="qact">${streakAct}</div></div>

@@ -584,8 +584,11 @@ section.start .draft-top {
   border-radius: 0 0 14px 14px;
 }
 
-section.start .draft-card:not(.active) .dc-role {
-  font-size: 9px !important;
+section.start .draft-card .dd-role .dr-short { display: none; }
+section.start .draft-card:not(.is-active) .dd-role .dr-full { display: none; }
+section.start .draft-card:not(.is-active) .dd-role .dr-short { display: inline; }
+section.start .draft-card:not(.is-active) .dd-role {
+  font-size: 8.5px !important;
   padding: 2px 5px !important;
   letter-spacing: 0.2px !important;
   white-space: nowrap !important;

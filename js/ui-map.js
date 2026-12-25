@@ -32,7 +32,7 @@
     });
     const nextBoss = info.find(d => d.i > step && d.boss);
     const icon = d => d.boss ? img(d.boss, 40, 'por') : d.kind === 'final' ? I('trophy') : d.pvp ? I('ghost') : d.kind === 'fight' ? I('swords') : d.kind === 'shop' ? I('cart') : I('help');
-    const what = d => d.boss ? `Boss · ${esc(B.BOSSES[d.boss].name)}${d === nextBoss ? ` <i>in ${d.i - step}d</i>` : ''}` : d.kind === 'final' ? 'Victory · Gauntlet' : d.pvp ? 'Duel · PvP' : d.kind === 'fight' ? 'Fight' : d.kind === 'shop' ? 'Last Shop' : 'Shop or Event <em class="rl-q">(?)</em>';
+    const what = d => d.boss ? `Boss · ${esc(B.BOSSES[d.boss].name)}${d === nextBoss ? ` <i>in ${d.i - step}d</i>` : ''}` : d.kind === 'final' ? 'Victory · Gauntlet' : d.pvp ? 'Duel · PvP' : d.kind === 'fight' ? 'Fight' : d.kind === 'shop' ? 'Last Shop' : 'Shop or Event';
     const startY = todayTop + today + 38 + step * row;
     const start = [50, startY], tokPt = [50, todayTop - tokGap], prevPt = step > 0 ? [xOf(step - 1), yOf(step - 1)] : start;
     const k = opts.length || 1, ox = k === 1 ? [50] : k === 2 ? [27, 73] : [18, 50, 82], forkBot = todayTop + (U.run.nextMod ? 66 : 44);
@@ -117,7 +117,7 @@
     const relics = (U.run.relics || []).filter(id => RELIC[id]);
     const showRel = relics.slice(0, 2);
     const subText = bagLen ? `${bagLen} to equip` : (heroes.length < maxTeam && (U.run.recruits || 0) < CFG.freeRecruits) ? 'Free recruit soon' : heroes.length < maxTeam ? 'Recruit at Shop' : 'Heroes';
-    return `<div class="mstrip squad-dock"><span class="dock-tab" aria-hidden="true">Squad Dock</span><button class="mteam" data-act="team" aria-label="Team"><span class="dock-slots">${slots.join('')}</span><span class="dock-meta"><span class="dock-count"><b>Squad:</b> ${heroes.length}/${maxTeam}</span><span class="dock-sub ${bagLen ? 'is-bag' : ''}">${subText}</span></span></button>${relics.length ? `<span class="mrel">${showRel.map(id => `<button class="relicbtn" data-act="relic-info" data-arg="${id}" aria-label="${esc(RELIC[id].name)}">${ico('relic', id, 24)}</button>`).join('')}${relics.length > 2 ? `<button class="mmore" data-act="team" aria-label="More powers">+${relics.length - 2}</button>` : ''}</span>` : ''}</div>`;
+    return `<div class="mstrip squad-dock"><span class="dock-tab" aria-hidden="true">Squad Dock</span><button class="mteam" data-act="team" aria-label="Team"><span class="dock-slots">${slots.join('')}</span><span class="dock-meta"><span class="dock-count"><b>Squad:</b> ${heroes.length}/${maxTeam}</span><span class="dock-sub ${bagLen ? 'is-bag' : ''}">${subText}</span></span></button>${relics.length ? `<span class="mrel sdock-relics-wrap" title="Active Powers">${showRel.map(id => `<button class="relicbtn" data-act="relic-info" data-arg="${id}" aria-label="${esc(RELIC[id].name)}">${ico('relic', id, 24)}</button>`).join('')}${relics.length > 2 ? `<button class="mmore" data-act="team" aria-label="More powers">+${relics.length - 2}</button>` : ''}</span>` : ''}</div>`;
   }
   function trackHTML() {
     return `<div class="track">${Run.pveSeq(U.run).map((t, i) => `<span class="node ${i < U.run.step ? 'done' : i === U.run.step ? 'cur' : ''} ${t === 'B' ? 'boss' : ''}" title="${t}">${NODE_ICON[t]}</span>`).join('')}</div>`;
@@ -564,24 +564,24 @@
     { id: 't_menu', scr: 'title', when: () => true, at: '#top [data-act=home-menu]', text: 'Game settings, rules and audio.' },
     { id: 't_hero', up: true, when: () => U.run.phase === 'start' && (ui.startStep || 1) === 1, at: '.draft-actions, [data-act=start-pick]', text: 'Swipe or tap cards to preview heroes. Two more join you free later!' },
     { id: 't_power', when: () => U.run.phase === 'start' && ui.startStep === 2, at: '.srelics', text: 'Powers grant permanent passive bonuses to your whole squad.' },
-    { id: 't_goal', when: () => U.run.phase === 'map' && U.run.result !== 'clear', at: '.rday-ribbon', text: 'Your map: one stop each day. Defeat both bosses to conquer the run.' },
-    { id: 't_path', when: () => U.run.phase === 'map' && U.run.result !== 'clear', at: '[data-act=choose]', text: 'Choose your path. Harder fights grant richer gold and loot.' },
+    { id: 't_goal', up: true, when: () => U.run.phase === 'map' && U.run.result !== 'clear', at: '.rday-ribbon', text: 'Your map: one stop each day. Defeat both bosses to conquer the run.' },
+    { id: 't_path', up: true, when: () => U.run.phase === 'map' && U.run.result !== 'clear', at: '.rday-ribbon', text: 'Choose your path. Harder fights grant richer gold and loot.' },
     { id: 't_ward', when: () => U.run.phase === 'map' && U.run.step >= 1, at: '#top .lives', text: 'Your protective Ward. Defeat breaks it and retries the day; a second loss ends the run.' },
     { id: 't_gaunt', when: () => U.run.phase === 'map' && U.run.step >= 2 && U.run.result !== 'clear', at: '.rn.final', text: 'After the final boss: climb the Gauntlet against saved player teams.' },
-    { id: 't_dep1', when: () => U.run.phase === 'deploy' && !U.introStage() && !tutMoveOn(), at: '#board', text: 'Drag heroes across your green Front and blue Back rows to counter enemies.' },
-    { id: 't_dep2', when: () => U.run.phase === 'deploy' && !U.introStage() && !tutMoveOn(), at: '#board', text: 'Place Tanks & Melee in FRONT to block; keep Ranged & Healers safe in BACK.' },
-    { id: 't_foes', when: () => U.run.phase === 'deploy' && !U.introStage() && !tutMoveOn(), at: '.foes', text: 'Enemy roster. Tap any unit to see its target arrow and attack range.' },
-    { id: 't_fight', when: () => U.run.phase === 'deploy' && !U.introStage() && !tutMoveOn(), at: '[data-act=fight]', text: 'Ready? Start combat! Units fight and cast automatically.' },
-    { id: 't_keep', when: () => U.run.phase === 'deploy' && !U.introStage() && U.run.heroes.length > 1 && !tutMoveOn(), at: '#board', text: 'Formations persist across days. New heroes auto-place cleanly — drag to adjust.' },
+    { id: 't_dep1', up: true, when: () => U.run.phase === 'deploy' && !U.introStage() && !tutMoveOn(), at: '#board', text: 'Drag heroes across your green Front and blue Back rows to counter enemies.' },
+    { id: 't_dep2', up: true, when: () => U.run.phase === 'deploy' && !U.introStage() && !tutMoveOn(), at: '#board', text: 'Place Tanks & Melee in FRONT to block; keep Ranged & Healers safe in BACK.' },
+    { id: 't_foes', up: true, when: () => U.run.phase === 'deploy' && !U.introStage() && !tutMoveOn(), at: '.foes', text: 'Enemy roster. Tap any unit to see its target arrow and attack range.' },
+    { id: 't_fight', up: true, when: () => U.run.phase === 'deploy' && !U.introStage() && !tutMoveOn(), at: '[data-act=fight]', text: 'Ready? Start combat! Units fight and cast automatically.' },
+    { id: 't_keep', up: true, when: () => U.run.phase === 'deploy' && !U.introStage() && U.run.heroes.length > 1 && !tutMoveOn(), at: '#board', text: 'Formations persist across days. New heroes auto-place cleanly — drag to adjust.' },
     { id: 'gear', when: () => (U.run.phase === 'map' || U.run.phase === 'shop') && U.run.bag.length > 0, at: '#top [data-act=team]', text: 'New gear in bag! Tap Team to inspect or equip.' },
-    { id: 'shop', when: () => U.run.phase === 'shop', at: '[data-act=reroll]', text: 'Spend gold on upgrades. Use New to refresh stock.' },
-    { id: 't_rshop', when: () => U.run.phase === 'shop' && U.run.cur && U.run.cur.kind === 'relicShop', at: '.shop, .stock', text: 'Team-wide powers remain active for the rest of your run.' },
+    { id: 'shop', up: true, when: () => U.run.phase === 'shop', at: '[data-act=reroll]', text: 'Spend gold on upgrades. Use New to refresh stock.' },
+    { id: 't_rshop', up: true, when: () => U.run.phase === 'shop' && U.run.cur && U.run.cur.kind === 'relicShop', at: '.shop, .stock', text: 'Team-wide powers remain active for the rest of your run.' },
     { id: 'event', when: () => U.run.phase === 'event', at: '.evchoices', text: 'Event encounter: choose an option. Special options require specific heroes.' },
-    { id: 'level', when: () => U.run.pending.length && U.run.phase !== 'deploy', at: '.spec2', text: 'Level up! Pick one of two specialization perks for this hero.' },
-    { id: 't_win', when: () => U.run.phase === 'over' && U.run.result === 'clear' && !U.run.tower, at: '.vicart', text: 'Bosses defeated! Enter the Gauntlet to test your build.' },
-    { id: 't_tower', when: () => U.run.phase === 'tower' && (!U.run.tower || U.run.tower.status === 'gate'), at: '.trules', text: 'Climb floor by floor: each tier is tougher and awards bonus LP.' },
-    { id: 'league', when: () => U.run.phase === 'over' && U.run.result !== 'gauntlet' && (U.run.overStep || 1) === 1 && !!document.querySelector('#lpmeter'), at: '#lpmeter', text: 'League points: earn LP to climb tiers from Bronze to Master.' },
-    { id: 'chest', when: () => U.run.phase === 'over' && U.run.overStep === 2, at: '#chest', text: 'Account XP: level up to unlock new heroes, items and powers.' },
+    { id: 'level', up: true, when: () => U.run.pending.length && U.run.phase !== 'deploy', at: '.spec2', text: 'Level up! Pick one of two specialization perks for this hero.' },
+    { id: 't_win', up: true, when: () => U.run.phase === 'over' && U.run.result === 'clear' && !U.run.tower, at: '.vichteam, .vicart', text: 'Bosses defeated! Enter the Gauntlet to test your build.' },
+    { id: 't_tower', up: true, when: () => U.run.phase === 'tower' && (!U.run.tower || U.run.tower.status === 'gate'), at: '.trules', text: 'Climb floor by floor: each tier is tougher and awards bonus LP.' },
+    { id: 'league', when: () => U.run.phase === 'over' && U.run.result !== 'gauntlet' && (U.run.overStep || 1) === 1 && !!document.querySelector('#lpmeter'), at: '.lp-horiz-bar-wrap, #lpmeter', text: 'League points: earn LP to climb tiers from Bronze to Master.' },
+    { id: 'chest', up: true, when: () => U.run.phase === 'over' && U.run.overStep === 2, at: '.over .bar, #chest', text: 'Account XP: level up to unlock new heroes, items and powers.' },
   ];
   // the tips seen in this version of the tutorial; the version finished (or turned off)
   const guideSeen = () => { const s = store.get('balance.guide3', []); return Array.isArray(s) ? s : []; };
