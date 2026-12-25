@@ -1,0 +1,1246 @@
+/* =========================================================================
+   Super Rogues — "Arcane Tactical Crest" Modular Mobile UI Kit (v1.24)
+   Reusable scalable SVG/CSS 9-slice gilded frames, winged crest banners,
+   beveled gold/slate buttons, clean safe-area anchoring & mobile polish.
+   ========================================================================= */
+
+:root {
+  --atc-bg-0: #080d1a;
+  --atc-bg-1: #0e162a;
+  --atc-bg-2: #15203b;
+  --atc-bg-3: #1d2c4f;
+  --atc-gold-hi: #ffe47a;
+  --atc-gold: #f5b92a;
+  --atc-gold-lo: #b87408;
+  --atc-gilt-line: rgba(229, 193, 118, 0.36);
+  --atc-gilt-strong: rgba(229, 193, 118, 0.62);
+  --atc-gilt-soft: rgba(229, 193, 118, 0.16);
+  --atc-ink: #f3f6fc;
+  --atc-ink-dim: #9db0d1;
+  --atc-cta-ink: #1a1104;
+  --atc-emerald: #28c97e;
+  --atc-crimson: #e5485d;
+  --atc-arcane: #9b6bff;
+  --atc-sapphire: #2653b3;
+  --atc-frame-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='10' fill='none' stroke='%23e5c176' stroke-opacity='0.48' stroke-width='1.5'/%3E%3Crect x='5' y='5' width='54' height='54' rx='8' fill='none' stroke='%23e5c176' stroke-opacity='0.14' stroke-width='1'/%3E%3Cpath d='M12 2L14.5 4.5L12 7L9.5 4.5Z M52 2L54.5 4.5L52 7L49.5 4.5Z M12 57L14.5 59.5L12 62L9.5 59.5Z M52 57L54.5 59.5L52 62L49.5 59.5Z' fill='%23f5d078' fill-opacity='0.85'/%3E%3C/svg%3E");
+  --atc-btn-gold-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='48' viewBox='0 0 64 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffe680'/%3E%3Cstop offset='52%25' stop-color='%23f5b92a'/%3E%3Cstop offset='100%25' stop-color='%23d48508'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1.5' y='1.5' width='61' height='45' rx='10' fill='url(%23g)' stroke='%23fff2b2' stroke-opacity='0.85' stroke-width='1.5'/%3E%3Crect x='4.5' y='4.5' width='55' height='39' rx='7' fill='none' stroke='%238a5204' stroke-opacity='0.45' stroke-width='1'/%3E%3C/svg%3E");
+  --atc-wing-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='36' viewBox='0 0 48 36'%3E%3Cpath d='M48 18 L18 4 C10 1 3 1 0 3 L12 10 L4 11 C12 15 18 16 26 17 L8 20 C16 23 26 23 36 22 L18 28 C28 30 39 27 48 22 Z' fill='%23f2c45e' stroke='%236e4406' stroke-width='1'/%3E%3C/svg%3E");
+  --atc-wing-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='36' viewBox='0 0 48 36'%3E%3Cpath d='M0 18 L30 4 C38 1 45 1 48 3 L36 10 L44 11 C36 15 30 16 22 17 L40 20 C32 23 22 23 12 22 L30 28 C20 30 9 27 0 22 Z' fill='%23f2c45e' stroke='%236e4406' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* ---------- Atmospheric Backdrop ---------- */
+html, body {
+  background: radial-gradient(ellipse 90% 55% at 50% 18%, #152142 0%, #0b1122 52%, #070b16 100%) !important;
+  background-color: var(--atc-bg-0) !important;
+  color: var(--atc-ink) !important;
+}
+
+/* ---------- Kill stray cyan outlines on touch/active buttons ---------- */
+button.on,
+.tabs button.on,
+.stabs button.on,
+.codex-tabs button.on,
+.gauto.on,
+.gitem.on,
+.gsock.on,
+.lives.ward,
+.lives.ward.on,
+.lives.ward .hrt.on,
+.sp-n.on,
+.speed button.on,
+.pausebtn.on,
+.chip.on,
+.peekpow.v2 .ppb.on {
+  outline: none !important;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--atc-gold-hi) !important;
+  outline-offset: 2px !important;
+}
+
+/* ---------- Refined Active Tabs (Gilded Slate Pill, Zero Cyan Box) ---------- */
+.tabs button,
+.stabs button,
+.codex-tabs button {
+  background: rgba(16, 24, 44, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  color: var(--atc-ink-dim) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  text-shadow: none !important;
+  border-radius: 10px !important;
+}
+
+.tabs button.on,
+.stabs button.on,
+.codex-tabs button.on,
+.chip.on {
+  background: linear-gradient(180deg, #253864 0%, #172546 100%) !important;
+  color: #fff6dc !important;
+  border: 1.5px solid rgba(235, 198, 118, 0.78) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 190, 0.25) !important;
+}
+
+.speed button.on,
+body:not(.desk) .m-subhead .speed button.on {
+  background: linear-gradient(180deg, #2a406e 0%, #1b2a4d 100%) !important;
+  color: #ffe8a0 !important;
+  border: 1.5px solid rgba(235, 198, 118, 0.8) !important;
+  box-shadow: 0 0 8px rgba(245, 185, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+/* ---------- Top Bar (#top) & Sculpted Ward Shield ---------- */
+#top {
+  background: linear-gradient(180deg, rgba(9, 14, 28, 0.98) 0%, rgba(11, 17, 34, 0.95) 100%) !important;
+  border-bottom: 1px solid var(--atc-gilt-line) !important;
+  padding: calc(5px + env(safe-area-inset-top)) 10px 5px !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.58) !important;
+}
+
+#top .lives.ward {
+  background: linear-gradient(180deg, #1b2948 0%, #10192e 100%) !important;
+  border: 1px solid rgba(229, 193, 118, 0.34) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.4) !important;
+  min-width: 34px !important;
+  padding: 0 6px !important;
+}
+
+#top .lives.ward .hrt,
+#top .lives.ward.on .hrt {
+  color: #5eead4 !important;
+  filter: drop-shadow(0 0 3px rgba(45, 212, 191, 0.35)) !important;
+}
+
+#top .lives.ward.broken {
+  border-color: rgba(229, 72, 93, 0.5) !important;
+  background: linear-gradient(180deg, #2d1620 0%, #1c0f16 100%) !important;
+}
+
+#top .lives.ward.broken .hrt {
+  color: #94a3b8 !important;
+  filter: none !important;
+}
+
+#top .lvchip,
+#top .crownchip,
+#top .gold,
+#top .prog,
+#top .lgchip,
+#top .teambtn,
+#top .ibtn {
+  background: linear-gradient(180deg, #18233f 0%, #0f172b 100%) !important;
+  border: 1px solid var(--atc-gilt-line) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.42) !important;
+}
+
+#top .lvchipbar {
+  background: #060a14 !important;
+  border: 1px solid rgba(229, 193, 118, 0.22) !important;
+}
+
+#top .lvchipbar i {
+  background: linear-gradient(90deg, #22c55e 0%, #5eead4 100%) !important;
+}
+
+#top .crownchip .cc-bar i {
+  background: linear-gradient(90deg, #d97706 0%, #ffd859 100%) !important;
+}
+
+#top .ibtn {
+  border-radius: 50% !important;
+}
+
+/* ---------- Beveled Primary Gold CTAs (Strictly ONE per screen) ---------- */
+button.primary:not(:disabled):not(.locked),
+.playnow:not(:disabled),
+.fight-gold-btn:not(.locked):not(:disabled),
+section.result.v2 .bar button.proceed-cta:not(:disabled),
+section.shop .molten-gold-cta:not(:disabled),
+.molten-gold-cta:not(:disabled),
+.pause-resume:not(:disabled) {
+  background: linear-gradient(180deg, #ffe374 0%, #f5b92a 52%, #d88b0a 100%) !important;
+  color: var(--atc-cta-ink) !important;
+  border: 1.5px solid #fff0ad !important;
+  border-radius: 14px !important;
+  box-shadow: 0 4px 0 #8a5104, 0 8px 22px rgba(245, 185, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+  text-shadow: 0 1px 0 rgba(255, 250, 210, 0.45) !important;
+  font-weight: 800 !important;
+}
+
+button.primary:not(:disabled):not(.locked):active,
+.fight-gold-btn:not(.locked):not(:disabled):active,
+section.result.v2 .bar button.proceed-cta:not(:disabled):active,
+.molten-gold-cta:not(:disabled):active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 2px 0 #8a5104, 0 4px 12px rgba(245, 185, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+/* ---------- Non-Occluding Compact Dark Toast (#toast) ---------- */
+#toast,
+body.desk #toast {
+  top: calc(52px + env(safe-area-inset-top)) !important;
+  bottom: auto !important;
+  padding: 6px 14px !important;
+  font: 700 12px/1.25 var(--fun) !important;
+  background: linear-gradient(180deg, rgba(13, 42, 34, 0.96) 0%, rgba(10, 26, 26, 0.96) 100%) !important;
+  color: #d1fae5 !important;
+  border: 1px solid rgba(52, 211, 153, 0.62) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  max-width: min(92vw, 360px) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  pointer-events: none !important;
+  z-index: 60 !important;
+}
+
+#toast.on,
+body.desk #toast.on {
+  transform: translateX(-50%) translateY(0) scale(1) !important;
+}
+
+/* ---------- Sleek Non-Occluding Tutorial Tip (.gtip) ---------- */
+.gtip {
+  background: linear-gradient(180deg, rgba(18, 28, 52, 0.96) 0%, rgba(10, 16, 32, 0.96) 100%) !important;
+  border: 1px solid var(--atc-gilt-strong) !important;
+  border-radius: 12px !important;
+  padding: 7px 11px !important;
+  font-size: 12px !important;
+  line-height: 1.3 !important;
+  color: #f4f7fd !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 240, 190, 0.14) !important;
+}
+
+/* ---------- Grounded Ornate Mobile Sheets (#modal .sheet) ---------- */
+#modal {
+  background: rgba(4, 8, 18, 0.72) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+#modal .sheet {
+  background: linear-gradient(180deg, #131d37 0%, #0b1122 100%) !important;
+  border: 1.5px solid var(--atc-gilt-line) !important;
+  border-top: 2px solid var(--atc-gilt-strong) !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 236, 179, 0.18) !important;
+  color: var(--atc-ink) !important;
+}
+
+body:not(.desk) #modal {
+  align-items: flex-end !important;
+  padding: 8px 6px 0 !important;
+}
+
+body:not(.desk) #modal .sheet {
+  width: 100% !important;
+  max-width: 440px !important;
+  max-height: calc(100dvh - 14px - env(safe-area-inset-top)) !important;
+  border-radius: 20px 20px 0 0 !important;
+  border-bottom: none !important;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+}
+
+.sheet .shead {
+  background: linear-gradient(180deg, #182544 0%, #131d37 100%) !important;
+  border-bottom: 1px solid var(--atc-gilt-line) !important;
+  color: #fff2cc !important;
+}
+
+.sheet .shead > button[data-act="close"] {
+  background: linear-gradient(180deg, #213054 0%, #141e38 100%) !important;
+  border: 1px solid var(--atc-gilt-line) !important;
+  color: #e2e8f0 !important;
+  border-radius: 10px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+}
+
+/* ---------- Home / Title Screen (01-title) ---------- */
+body:not(.desk) .title.home {
+  padding-bottom: env(safe-area-inset-bottom) !important;
+  background: radial-gradient(ellipse 80% 42% at 50% 40%, rgba(44, 78, 150, 0.34) 0%, rgba(10, 15, 31, 0) 72%) !important;
+}
+
+.title .playstk {
+  background: linear-gradient(180deg, rgba(24, 34, 62, 0.94) 0%, rgba(14, 21, 39, 0.94) 100%) !important;
+  border: 1px solid var(--atc-gilt-line) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45) !important;
+  margin-bottom: 4px !important;
+}
+
+.title .quest-pill {
+  background: linear-gradient(180deg, #162240 0%, #0f172c 100%) !important;
+  border: 1px solid var(--atc-gilt-line) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.title .quest-pill .qp-bar {
+  height: 6px !important;
+  background: #070b15 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.title .quest-pill .qp-bar i {
+  background: linear-gradient(90deg, #28c97e 0%, #5eead4 100%) !important;
+}
+
+.title .qp-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(229, 193, 118, 0.25);
+  color: #fde68a;
+  font-weight: 700;
+  font-size: 10.5px;
+}
+
+.title .homedock {
+  background: linear-gradient(180deg, #121c36 0%, #0a1020 100%) !important;
+  border-top: 1px solid var(--atc-gilt-line) !important;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.6) !important;
+}
+
+.title .dockwrap {
+  padding-bottom: max(2px, env(safe-area-inset-bottom)) !important;
+  background: #0a1020 !important;
+}
+
+.title .app-ver {
+  display: block;
+  text-align: center;
+  font: 600 9.5px/1.2 system-ui, sans-serif;
+  color: rgba(157, 176, 209, 0.58) !important;
+  padding: 2px 0 3px !important;
+  letter-spacing: 0.4px;
+}
+
+/* ---------- Menu & Settings Sheet (02-menu-settings) ---------- */
+.mlist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.msect-lbl {
+  font: 800 10px/1 var(--fun);
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: rgba(229, 193, 118, 0.85);
+  padding: 6px 4px 1px;
+}
+
+.mlist .mrow {
+  background: linear-gradient(180deg, #162240 0%, #101930 100%) !important;
+  border: 1px solid rgba(229, 193, 118, 0.22) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+.mlist .mrow svg.ui {
+  color: #e9c97b !important;
+}
+
+.mtoggle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.mtog {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 9px 10px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #162240 0%, #101930 100%) !important;
+  border: 1px solid rgba(229, 193, 118, 0.22) !important;
+  color: var(--atc-ink) !important;
+  min-height: 44px !important;
+}
+
+.mtog-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 12.5px/1 var(--fun);
+  white-space: nowrap;
+}
+
+.mtog-l svg.ui {
+  width: 15px !important;
+  height: 15px !important;
+  color: #e9c97b !important;
+}
+
+.tsw {
+  display: inline-flex;
+  align-items: center;
+  width: 34px;
+  height: 19px;
+  padding: 2px;
+  border-radius: 999px;
+  background: #090e1c;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  transition: background 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+
+.tsw i {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #64748b;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.mtog.is-on .tsw {
+  background: rgba(40, 201, 126, 0.24);
+  border-color: rgba(40, 201, 126, 0.72);
+}
+
+.mtog.is-on .tsw i {
+  transform: translateX(15px);
+  background: #28c97e;
+  box-shadow: 0 0 6px rgba(40, 201, 126, 0.7);
+}
+
+.mfoot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 0 2px;
+}
+
+.mfoot-row .mrow.sub {
+  flex: 0 0 auto;
+  padding: 5px 10px !important;
+  min-height: 30px !important;
+  font-size: 11px !important;
+  background: rgba(16, 24, 44, 0.65) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+  opacity: 0.8;
+}
+
+.mfoot-row .mrow.sub b {
+  font-size: 11px !important;
+  color: var(--atc-ink-dim) !important;
+  font-weight: 600 !important;
+}
+
+.mfoot-row .mver {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 11px !important;
+  color: rgba(157, 176, 209, 0.65) !important;
+}
+
+/* ---------- Daily Quests Sheet (03-quests) ---------- */
+.qcard-streak,
+.qrow {
+  background: linear-gradient(180deg, #162340 0%, #0f182e 100%) !important;
+  border: 1px solid var(--atc-gilt-line) !important;
+  border-radius: 13px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+.qpips {
+  position: relative;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+}
+
+.qpip {
+  background: #0a1020 !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.28) !important;
+  color: var(--atc-ink-dim) !important;
+  font-style: normal !important;
+  font-weight: 800 !important;
+  border-radius: 999px !important;
+}
+
+.qpip.next {
+  border-color: rgba(56, 189, 248, 0.78) !important;
+  color: #e0f2fe !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.35) !important;
+}
+
+.qpip.chest-day {
+  border-color: rgba(245, 185, 42, 0.72) !important;
+  background: linear-gradient(180deg, #3a2709 0%, #1c1306 100%) !important;
+  color: #fde047 !important;
+}
+
+.qpip.on {
+  background: linear-gradient(180deg, #28c97e 0%, #14854f 100%) !important;
+  border-color: #6ee7b7 !important;
+  color: #ffffff !important;
+}
+
+.qbar {
+  height: 7px !important;
+  border-radius: 999px !important;
+  background: #070b15 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  overflow: hidden;
+}
+
+.qbar i {
+  background: linear-gradient(90deg, #38bdf8 0%, #28c97e 100%) !important;
+}
+
+.qrew {
+  background: rgba(10, 16, 32, 0.75) !important;
+  border: 1px solid rgba(229, 193, 118, 0.28) !important;
+  border-radius: 999px !important;
+  padding: 2px 7px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+
+/* ---------- Heroes Roster Sheet (04-heroes-roster) — Fix lock pill overlap ---------- */
+.codex-grid .cxh {
+  background: linear-gradient(180deg, #172442 0%, #0f182d 100%) !important;
+  border: 1px solid var(--atc-gilt-line) !important;
+  border-radius: 12px !important;
+  padding: 6px 4px 5px !important;
+  gap: 3px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+.codex-grid .cxh .cxp {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 50px !important;
+  height: 50px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(229, 193, 118, 0.35) !important;
+  background: #0a1020 !important;
+}
+
+.codex-grid .cxh.locked .cxp {
+  border-color: rgba(148, 163, 184, 0.22) !important;
+  background: linear-gradient(180deg, #182238 0%, #0c1220 100%) !important;
+}
+
+.codex-grid .cxh.locked .cxp .cxlk {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  bottom: auto !important;
+  right: auto !important;
+  transform: translate(-50%, -50%) !important;
+  white-space: nowrap !important;
+  padding: 2px 6px !important;
+  border-radius: 999px !important;
+  background: rgba(10, 15, 28, 0.94) !important;
+  border: 1px solid rgba(245, 185, 42, 0.65) !important;
+  color: #fde68a !important;
+  font: 800 9.5px/1.1 var(--fun) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  z-index: 2 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7) !important;
+}
+
+.codex-grid .cxh.locked .cxp .cxlk svg.ui {
+  width: 10px !important;
+  height: 10px !important;
+}
+
+.codex-grid .cxh > b {
+  position: relative !important;
+  z-index: 1 !important;
+  margin-top: 2px !important;
+  line-height: 1.1 !important;
+}
+
+/* ---------- Hero Draft (05-hero-draft) ---------- */
+.start-draft .draft-head,
+section.start .draft-top {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(8, 13, 26, 0.88) 0%, rgba(8, 13, 26, 0.62) 68%, rgba(8, 13, 26, 0) 100%);
+  padding: 4px 10px 10px !important;
+  border-radius: 0 0 14px 14px;
+}
+
+section.start .draft-card:not(.active) .dc-role {
+  font-size: 9px !important;
+  padding: 2px 5px !important;
+  letter-spacing: 0.2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+  max-width: 100% !important;
+}
+
+section.start .draft-card .dd-stat {
+  gap: 3px !important;
+  padding: 3px 7px !important;
+}
+
+section.start .draft-card .dd-stat .st-lbl {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--atc-ink-dim);
+  letter-spacing: 0.2px;
+}
+
+/* ---------- Hero Details (06-hero-details) ---------- */
+.peekpow.v2 .ppb {
+  background: linear-gradient(180deg, #162340 0%, #10192f 100%) !important;
+  border: 1px solid rgba(229, 193, 118, 0.24) !important;
+  border-radius: 10px !important;
+}
+
+.peekpow.v2 .ppb::after {
+  content: '›';
+  margin-left: 4px;
+  color: rgba(229, 193, 118, 0.6);
+  font-weight: 800;
+}
+
+/* ---------- Map & Event Cards (07-map-path, 08-map-event-tip) ---------- */
+.wmap .banner.v2 {
+  border-radius: 14px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+.wmap .banner.v2 .btag,
+.banner.v2 .btag {
+  white-space: nowrap !important;
+  z-index: 3 !important;
+}
+
+.sdock-relics-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 5px;
+  border-radius: 10px;
+  background: rgba(8, 13, 26, 0.62);
+  border: 1px solid rgba(229, 193, 118, 0.25);
+}
+
+/* ---------- Deploy HUD & Merged Combat Header (09, 10, 11) ---------- */
+body:not(.desk) section.deploy.m-deploy .m-boardslot {
+  min-height: 0 !important;
+  margin-bottom: 3px !important;
+}
+
+body:not(.desk) section.deploy.m-deploy .m-boardslot .tutmove {
+  position: static !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 5px 10px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(180deg, #162646 0%, #0e1930 100%) !important;
+  border: 1px solid var(--atc-gilt-strong) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+  pointer-events: none !important;
+  animation: none !important;
+}
+
+body:not(.desk) section.deploy.m-deploy .m-boardslot .tutmove-top {
+  font-size: 12px !important;
+  line-height: 1.15 !important;
+  color: #ffe8a0 !important;
+}
+
+body:not(.desk) section.deploy.m-deploy .m-boardslot .tutmove-sub {
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  color: #cbd5e1 !important;
+  margin-top: 1px !important;
+}
+
+body:not(.desk) section.deploy.m-deploy .formline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 2px 0 !important;
+}
+
+body:not(.desk) section.deploy.m-deploy .formline .fr {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #182542 0%, #10192e 100%) !important;
+  border: 1px solid rgba(229, 193, 118, 0.28) !important;
+  font: 700 10px/1 var(--fun) !important;
+  min-height: 26px !important;
+}
+
+body:not(.desk) section.deploy.m-deploy .formline .fr.got {
+  border-color: rgba(40, 201, 126, 0.65) !important;
+  color: #6ee7b7 !important;
+}
+
+body:not(.desk) section.deploy.m-deploy .formline .fr.none {
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #cbd5e1 !important;
+}
+
+body:not(.desk) section.deploy.m-battle .m-subhead.hud {
+  padding: 5px 8px !important;
+  gap: 6px !important;
+  border: 1px solid var(--atc-gilt-line) !important;
+  background: linear-gradient(180deg, #16223e 0%, #0e162b 100%) !important;
+  border-radius: 12px !important;
+}
+
+body:not(.desk) .mcombat-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+body:not(.desk) .mcombat-inline .mcombat-badge {
+  font: 800 9.5px/1 var(--fun) !important;
+  padding: 2px 6px !important;
+  border-radius: 999px !important;
+  background: rgba(229, 72, 93, 0.22) !important;
+  border: 1px solid rgba(229, 72, 93, 0.65) !important;
+  color: #fecdd3 !important;
+  letter-spacing: 0.4px;
+}
+
+body:not(.desk) .mcombat-inline .mcombat-badge.paused {
+  background: rgba(56, 189, 248, 0.22) !important;
+  border-color: rgba(56, 189, 248, 0.68) !important;
+  color: #bae6fd !important;
+}
+
+body:not(.desk) .mcombat-inline .mcombat-sub {
+  font: 600 10px/1 var(--fun) !important;
+  color: var(--atc-ink-dim) !important;
+}
+
+body:not(.desk) section.deploy.m-battle .m-boardslot:empty {
+  display: none !important;
+}
+
+/* Framed Arena Board */
+body:not(.desk) .deploy .boardwrap {
+  position: relative !important;
+  border: 1.5px solid var(--atc-gilt-line) !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Unmistakable Paused Arena Overlay */
+.pause-ov {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(6, 11, 24, 0.68);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.pause-ov[hidden] {
+  display: none !important;
+}
+
+.pause-crest {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 24px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1b2a4d 0%, #0e172d 100%);
+  border: 1.5px solid rgba(242, 196, 94, 0.85);
+  color: #fff2c2;
+  font: 900 20px/1 var(--fun);
+  letter-spacing: 2.2px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7), 0 0 24px rgba(242, 196, 94, 0.25);
+}
+
+.pause-resume {
+  min-width: 148px;
+  padding: 10px 22px !important;
+  font: 800 15px/1 var(--fun) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+}
+
+.pause-resume svg.ui {
+  width: 15px;
+  height: 15px;
+}
+
+.pausebtn.on {
+  background: linear-gradient(180deg, #f5b92a 0%, #d48508 100%) !important;
+  color: #1a1104 !important;
+  border-color: #fff0ad !important;
+  box-shadow: 0 0 12px rgba(245, 185, 42, 0.5) !important;
+}
+
+/* Battle Hero Cards — tuck crown neatly inside frame */
+body:not(.desk) .teamstrip.v2 .ts {
+  background: linear-gradient(180deg, #16223f 0%, #0e162a 100%) !important;
+  border: 1px solid rgba(229, 193, 118, 0.22) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+body:not(.desk) .teamstrip.v2 .ts .crown {
+  top: 1px !important;
+  left: 1px !important;
+  font-size: 13px !important;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9)) !important;
+}
+
+body:not(.desk) .teamstrip.v2 .ts i.dm {
+  height: 4px !important;
+  border-radius: 999px !important;
+  opacity: 0.9;
+}
+
+/* Compact ENEMIES strip — avoid giant empty box */
+body:not(.desk) .estrip {
+  padding: 6px 8px !important;
+  min-height: 0 !important;
+  background: linear-gradient(180deg, #171929 0%, #10121f 100%) !important;
+  border: 1px solid rgba(229, 72, 93, 0.28) !important;
+  border-radius: 12px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+body:not(.desk) .estrip .es {
+  flex: 1 1 120px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: auto !important;
+}
+
+/* ---------- Post-Battle Result (12-battle-result) — Winged Crest ---------- */
+body:not(.desk) section.result.v2 {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  min-height: calc(100dvh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  gap: 10px !important;
+  padding: 8px 12px 14px !important;
+}
+
+body:not(.desk) section.result.v2 .rhead {
+  position: relative;
+  border-radius: 16px !important;
+  border: 1.5px solid var(--atc-gilt-strong) !important;
+  background: radial-gradient(ellipse at 50% 30%, rgba(245, 185, 42, 0.24) 0%, rgba(16, 25, 48, 0.96) 72%) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 240, 190, 0.25) !important;
+  padding: 14px 16px 12px !important;
+}
+
+body:not(.desk) section.result.v2 .rhead.lose {
+  border-color: rgba(229, 72, 93, 0.65) !important;
+  background: radial-gradient(ellipse at 50% 30%, rgba(229, 72, 93, 0.24) 0%, rgba(24, 15, 26, 0.96) 72%) !important;
+}
+
+body:not(.desk) section.result.v2 .rpanel-head.single {
+  justify-content: center !important;
+  gap: 8px !important;
+  margin: 4px 0 6px !important;
+}
+
+body:not(.desk) section.result.v2 .rpanel-head.single::before,
+body:not(.desk) section.result.v2 .rpanel-head.single::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(229, 193, 118, 0.45), transparent);
+}
+
+body:not(.desk) section.result.v2 .rheroes {
+  background: linear-gradient(180deg, #162340 0%, #0e162a 100%) !important;
+  border: 1.5px solid var(--atc-gilt-line) !important;
+  border-radius: 14px !important;
+  padding: 8px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+body:not(.desk) section.result.v2 .rheroes .rh .dmgbar {
+  height: 16px !important;
+  border-radius: 999px !important;
+  background: #070c18 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  position: relative !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+body:not(.desk) section.result.v2 .rheroes .rh .dmgbar s {
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #14b8a6 0%, #38bdf8 100%) !important;
+}
+
+body:not(.desk) section.result.v2 .rheroes .rh.mvp .dmgbar s {
+  background: linear-gradient(90deg, #28c97e 0%, #f5b92a 100%) !important;
+}
+
+body:not(.desk) section.result.v2 .rheroes .rh .dmgbar em {
+  position: absolute !important;
+  right: 8px !important;
+  left: 8px !important;
+  font: 700 10px/1 var(--fun) !important;
+  font-style: normal !important;
+  color: #f8fafc !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9) !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+}
+
+body:not(.desk) section.result.v2 .bar .rmorebtn {
+  background: linear-gradient(180deg, #1b2a4a 0%, #111a31 100%) !important;
+  border: 1px solid var(--atc-gilt-line) !important;
+  color: var(--atc-ink) !important;
+  border-radius: 14px !important;
+}
+
+/* ---------- Level-Up (13-levelup) ---------- */
+.tree .sp-row.cur .sp-n:not(.on) {
+  border: 1.5px solid rgba(229, 193, 118, 0.58) !important;
+  background: linear-gradient(180deg, #1d2b4e 0%, #131d37 100%) !important;
+  color: #fef3c7 !important;
+  box-shadow: none !important;
+}
+
+/* ---------- Item Shop (14-item-shop) — Clean footer, no purple bleed ---------- */
+section.shop .bar.sticky,
+body:not(.desk) section.shop .sfoot {
+  background: linear-gradient(180deg, rgba(11, 17, 34, 0.92) 0%, #090e1e 100%) !important;
+  border-top: 1px solid var(--atc-gilt-line) !important;
+  box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(8px) !important;
+}
+
+/* ---------- Gear Up (16-gear-up) — Single yellow CTA & crisp micro-labels ---------- */
+.gbar button.gdone {
+  background: linear-gradient(180deg, #1d2b4d 0%, #121c34 100%) !important;
+  color: var(--atc-ink) !important;
+  border: 1px solid var(--atc-gilt-line) !important;
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+}
+
+.gstats-sub small {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--atc-ink-dim);
+  margin: 0 2px 0 1px;
+  letter-spacing: 0.2px;
+}
+
+.gstage .gart {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px !important;
+  background: linear-gradient(180deg, #1b2847 0%, #10182e 100%) !important;
+  border: 1.5px solid var(--atc-gilt-line) !important;
+  border-radius: 14px !important;
+}
+
+.gstage .gart img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 10px !important;
+}
+
+.gauto.on {
+  background: linear-gradient(180deg, #16303d 0%, #0e202c 100%) !important;
+  border: 1.5px solid rgba(40, 201, 126, 0.55) !important;
+  color: #d1fae5 !important;
+}
+
+.gauto.on .gon {
+  background: rgba(40, 201, 126, 0.24) !important;
+  border: 1px solid rgba(40, 201, 126, 0.65) !important;
+  color: #6ee7b7 !important;
+}
+
+.gbgrid .gitem.on,
+.gsock.on {
+  border: 1.5px solid rgba(245, 185, 42, 0.9) !important;
+  box-shadow: 0 0 10px rgba(245, 185, 42, 0.35) !important;
+}
+
+/* ---------- Gauntlet Gate (17-gauntlet-gate) ---------- */
+.tname-wrap {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.tname-wrap .tname {
+  width: 100% !important;
+  padding-right: 34px !important;
+  background: #0d152a !important;
+  border: 1.5px solid var(--atc-gilt-strong) !important;
+  border-radius: 12px !important;
+  color: #fff6dc !important;
+}
+
+.tname-wrap .tname-edit {
+  position: absolute;
+  right: 11px;
+  pointer-events: none;
+  color: rgba(229, 193, 118, 0.85);
+  font-size: 13px;
+}
+
+.tchamp .tcteam {
+  gap: 3px !important;
+}
+
+/* ---------- Post-Run XP (19-postrun-xp) — Symmetric top card ---------- */
+body:not(.desk) .xp-top-card .xp-top-main {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+body:not(.desk) .xp-top-card .xp-head-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+body:not(.desk) .xp-top-card .xp-pills-row {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 5px !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  list-style: none !important;
+}
+
+body:not(.desk) .xp-top-card .xp-chip-pill {
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+}
+
+/* ---------- Crown Shop (20-crown-shop) ---------- */
+.cprice:disabled {
+  opacity: 0.72 !important;
+  color: #cbd5e1 !important;
+  background: rgba(20, 29, 52, 0.9) !important;
+  border: 1px solid rgba(148, 163, 184, 0.34) !important;
+}
+
+.shop-acct-note {
+  background: rgba(21, 32, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  padding: 6px 10px !important;
+  margin: 4px 0 6px !important;
+}
+
+/* ---------- Ladder (21-ladder) — Eliminate dotted artifact & bottom clipping ---------- */
+.ptab .plink,
+.ladhead .plink,
+.pname .plink,
+a.plink {
+  border-bottom: none !important;
+  text-decoration: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  color: #fff6dc !important;
+}
+
+body:not(.desk) .xpnote-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px 8px;
+  padding: 6px 8px;
+  margin: 4px 0;
+  border-radius: 10px;
+  background: rgba(8, 13, 26, 0.6);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: #cbd5e1;
+}
+
+body:not(.desk) .xpnote-grid .xng-full {
+  grid-column: 1 / -1;
+  color: var(--atc-ink-dim);
+  font-size: 10px;
+}
+
+body:not(.desk) .lroad-wrap {
+  margin: 4px 0 !important;
+}
+
+/* ---------- Profile (22-profile) — Unclipped compact rhythm ---------- */
+body:not(.desk) .prof {
+  gap: 6px !important;
+  padding: 2px 0 4px !important;
+}
+
+body:not(.desk) .prof .pactions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+body:not(.desk) .prof .pactions .avedit,
+body:not(.desk) .prof .pactions .ptaunt {
+  margin: 0 !important;
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+  min-height: 30px !important;
+  border-radius: 999px !important;
+  background: rgba(24, 35, 63, 0.9) !important;
+  border: 1px solid var(--atc-gilt-line) !important;
+  color: #e2e8f0 !important;
+  text-decoration: none !important;
+}
+
+body:not(.desk) .prof .pstats {
+  gap: 5px !important;
+}
+
+body:not(.desk) .prof .pstats > div,
+body:not(.desk) .prof .pstats > button {
+  padding: 6px 5px !important;
+  background: linear-gradient(180deg, #162240 0%, #0f172c 100%) !important;
+  border: 1px solid rgba(229, 193, 118, 0.22) !important;
+  border-radius: 10px !important;
+}
+
+body:not(.desk) .prof .pmore {
+  padding: 7px 10px !important;
+  gap: 4px !important;
+}
+
+body:not(.desk) .prof .pmore h3 {
+  margin: 0 0 2px !important;
+  font-size: 12px !important;
+}
+
+body:not(.desk) .prof .pmh {
+  margin: 3px 0 1px !important;
+  font-size: 10.5px !important;
+}
+
+body:not(.desk) .prof .pmore .phl {
+  gap: 5px !important;
+}
+
+body:not(.desk) .prof .pmore .phh {
+  padding: 4px 6px !important;
+}
+
+body:not(.desk) .prof .pmore .small,
+body:not(.desk) .prof .pmore p {
+  margin: 1px 0 !important;
+  font-size: 10.5px !important;
+}
+
+body:not(.desk) .prof > .row.center {
+  margin-top: 2px !important;
+}
+
+body:not(.desk) .prof > .row.center button {
+  background: linear-gradient(180deg, #1d2b4e 0%, #121c34 100%) !important;
+  border: 1px solid var(--atc-gilt-strong) !important;
+  color: #fde68a !important;
+  padding: 7px 14px !important;
+  min-height: 36px !important;
+  border-radius: 12px !important;
+  font-size: 12px !important;
+}
+
+/* ---------- Compact Android 360x640 Safety Scaling ---------- */
+@media (max-height: 670px), (max-width: 370px) {
+  body:not(.desk) .sheet .shead {
+    padding: 7px 12px !important;
+  }
+  body:not(.desk) .mlist .mrow {
+    padding: 7px 10px !important;
+    min-height: 40px !important;
+  }
+  body:not(.desk) .mtog {
+    padding: 6px 8px !important;
+    min-height: 38px !important;
+  }
+  body:not(.desk) section.result.v2 {
+    min-height: 0 !important;
+    gap: 6px !important;
+  }
+  body:not(.desk) section.result.v2 .rhead {
+    padding: 10px 12px 8px !important;
+  }
+  body:not(.desk) .prof .phead .pwho {
+    transform: scale(0.86);
+    transform-origin: left center;
+  }
+  body:not(.desk) .xpnote-grid {
+    font-size: 9.5px;
+    padding: 4px 6px;
+  }
+}
+
+/* ---------- Tall Android 20:9 (412x915+) Scaling Harmony ---------- */
+@media (min-height: 820px) and (max-width: 520px) {
+  body:not(.desk) section.result.v2 {
+    justify-content: center !important;
+    gap: 14px !important;
+  }
+  body:not(.desk) .title.home .pedestal-stage {
+    flex: 1 1 auto !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
