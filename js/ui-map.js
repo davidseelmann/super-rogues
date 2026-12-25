@@ -574,13 +574,13 @@
     { id: 't_fight', up: true, when: () => U.run.phase === 'deploy' && !U.introStage() && !tutMoveOn(), at: '[data-act=fight]', text: 'Ready? Start combat! Units fight and cast automatically.' },
     { id: 't_keep', up: true, when: () => U.run.phase === 'deploy' && !U.introStage() && U.run.heroes.length > 1 && !tutMoveOn(), at: '#board', text: 'Formations persist across days. New heroes auto-place cleanly — drag to adjust.' },
     { id: 'gear', when: () => (U.run.phase === 'map' || U.run.phase === 'shop') && U.run.bag.length > 0, at: '#top [data-act=team]', text: 'New gear in bag! Tap Team to inspect or equip.' },
-    { id: 'shop', up: true, when: () => U.run.phase === 'shop', at: '[data-act=reroll]', text: 'Spend gold on upgrades. Use New to refresh stock.' },
+    { id: 'shop', up: false, when: () => U.run.phase === 'shop', at: '#top .gold', text: 'Spend gold on upgrades. Use New to refresh stock.' },
     { id: 't_rshop', up: true, when: () => U.run.phase === 'shop' && U.run.cur && U.run.cur.kind === 'relicShop', at: '.shop, .stock', text: 'Team-wide powers remain active for the rest of your run.' },
     { id: 'event', when: () => U.run.phase === 'event', at: '.evchoices', text: 'Event encounter: choose an option. Special options require specific heroes.' },
     { id: 'level', up: true, when: () => U.run.pending.length && U.run.phase !== 'deploy', at: '.spec2', text: 'Level up! Pick one of two specialization perks for this hero.' },
     { id: 't_win', up: true, when: () => U.run.phase === 'over' && U.run.result === 'clear' && !U.run.tower, at: '.vichteam, .vicart', text: 'Bosses defeated! Enter the Gauntlet to test your build.' },
     { id: 't_tower', up: true, when: () => U.run.phase === 'tower' && (!U.run.tower || U.run.tower.status === 'gate'), at: '.trules', text: 'Climb floor by floor: each tier is tougher and awards bonus LP.' },
-    { id: 'league', when: () => U.run.phase === 'over' && U.run.result !== 'gauntlet' && (U.run.overStep || 1) === 1 && !!document.querySelector('#lpmeter'), at: '.lp-horiz-bar-wrap, #lpmeter', text: 'League points: earn LP to climb tiers from Bronze to Master.' },
+    { id: 'league', up: true, when: () => U.run.phase === 'over' && U.run.result !== 'gauntlet' && (U.run.overStep || 1) === 1 && !!document.querySelector('#lpmeter'), at: '.rank-protect-badge, .lp-horiz-bar-wrap, #lpmeter', text: 'League points: earn LP to climb tiers from Bronze to Master.' },
     { id: 'chest', up: true, when: () => U.run.phase === 'over' && U.run.overStep === 2, at: '.over .bar, #chest', text: 'Account XP: level up to unlock new heroes, items and powers.' },
   ];
   // the tips seen in this version of the tutorial; the version finished (or turned off)
@@ -630,7 +630,13 @@
       tip.className = 'gtip'; tip.setAttribute('role', 'status'); tip.innerHTML = `<b>💡</b><span>${esc(g.text)}</span>`;
       document.body.appendChild(tip);
       const isDesk = document.body.classList.contains('desk'); const w = isDesk ? Math.min(480, vw - 48) : Math.min(300, vw - 24); tip.style.width = w + 'px';
-      const th = tip.offsetHeight, below = g.up ? (r.top - th - 14 < 8) : (r.bottom + th + 14 <= vh), top = below ? r.bottom + 10 : Math.max(8, r.top - th - 10);
+      const th = tip.offsetHeight;
+      const bar = document.querySelector('.overbar, .bar.sticky, .sfoot, .draft-actions');
+      const maxBot = bar ? Math.min(vh - 8, bar.getBoundingClientRect().top - 8) : vh - 8;
+      let below = g.up ? (r.top - th - 14 < 56) : (r.bottom + th + 14 <= maxBot);
+      let top = below ? r.bottom + 10 : Math.max(56, r.top - th - 10);
+      if (top + th > maxBot) { below = false; top = Math.max(56, r.top - th - 10); }
+      if (top + th > maxBot) { top = Math.max(56, maxBot - th); }
       const cx = Math.max(12 + w / 2, Math.min(vw - 12 - w / 2, r.left + r.width / 2));
       tip.style.left = (cx - w / 2) + 'px'; tip.style.top = top + 'px'; tip.classList.add(below ? 'down' : 'up');
       tip.style.setProperty('--ax', Math.max(14, Math.min(w - 14, r.left + r.width / 2 - (cx - w / 2))) + 'px');

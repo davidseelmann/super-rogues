@@ -1316,3 +1316,217 @@ body:not(.desk) .prof > .row.center button {
     justify-content: center;
   }
 }
+
+/* =========================================================================
+   Phase 5 Visual Polish Overrides (Verified from Rendered Pixels)
+   ========================================================================= */
+
+/* 02-menu-settings: keep Balance stats compact beside v1.24 & horizontal toggles */
+.mlist .mfoot-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+.mlist .mfoot-row .mrow.sub {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 5px 10px !important;
+  min-height: 30px !important;
+}
+.mlist .mfoot-row .mver {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  margin-left: auto !important;
+}
+.mlist .mtog {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+.mlist .mtog .mtog-l {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  flex: 0 1 auto !important;
+}
+
+/* 04-heroes-roster, 20-crown-shop, 21-ladder: unmistakable gilded active tab pill */
+#modal .tabs button.on,
+#modal .stabs button.on,
+#modal .codex-tabs button.on,
+.tabs button.on,
+.stabs button.on,
+.codex-tabs button.on {
+  background: linear-gradient(180deg, #2b4c96 0%, #1c3166 100%) !important;
+  color: #fff7dc !important;
+  border: 1.5px solid #f5c84c !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 10px rgba(245, 200, 76, 0.22), inset 0 1px 0 rgba(255, 244, 200, 0.32) !important;
+  font-weight: 800 !important;
+  outline: none !important;
+}
+
+/* 05-hero-draft: keep HP / ATK / RNG values 100% visible with zero clipping */
+#screen .draft-card .dd-stats {
+  gap: 4px !important;
+  flex-wrap: nowrap !important;
+}
+#screen .draft-card .dd-stat {
+  padding: 2px 6px !important;
+  gap: 3px !important;
+  font-size: 11px !important;
+  min-width: 0 !important;
+  flex: 0 1 auto !important;
+  white-space: nowrap !important;
+}
+#screen .draft-card .dd-stat .st-lbl {
+  font-size: 8px !important;
+  letter-spacing: 0.1px !important;
+  opacity: 0.85;
+}
+#screen .draft-card .dd-stat em {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+#screen .draft-card .dd-stat em svg {
+  width: 11px !important;
+  height: 11px !important;
+}
+#screen .draft-card .dd-stat b {
+  font-size: 11px !important;
+  display: inline !important;
+}
+
+/* 12-battle-result: always show numeric damage/share inside hero performance bars */
+body:not(.desk) section.result.v2:not(.more) .dmgbar em,
+body:not(.desk) section.result.v2 .dmgbar em {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* 13-levelup: warm gold border on active Power Path choice row (.now), no cyan glow */
+.tree .sp-row.now .sp-n {
+  border: 1.5px solid rgba(229, 193, 118, 0.82) !important;
+  background: linear-gradient(180deg, #213158 0%, #141f3b 100%) !important;
+  color: #fff6dc !important;
+  box-shadow: 0 0 8px rgba(245, 185, 42, 0.18) !important;
+  animation: none !important;
+  outline: none !important;
+}
+
+/* 14b-item-shop-bought & 15-event-altar: extra-slim top-docked toast */
+#toast,
+body.desk #toast {
+  top: calc(49px + env(safe-area-inset-top)) !important;
+  padding: 4px 12px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+
+/* 19-postrun-xp: crisp horizontal chip with zero Run complete / +18 overlap */
+body:not(.desk) .xp-top-card .xp-chip-pill {
+  padding: 4px 6px !important;
+  font-size: 10px !important;
+  gap: 4px !important;
+  overflow: hidden !important;
+}
+body:not(.desk) .xp-top-card .xp-chip-pill > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+body:not(.desk) .xp-top-card .xp-chip-pill > span b {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-size: 10px !important;
+}
+body:not(.desk) .xp-top-card .xp-chip-pill .chip-add {
+  flex: 0 0 auto !important;
+  font-size: 10px !important;
+}
+
+/* Battle unit inspect (#info): compact rows so 390x740 & 360x640 never scroll */
+body:not(.desk) section.deploy.m-battle:has(#info:not(.empty)) .teamstrip.v2 {
+  gap: 3px !important;
+}
+body:not(.desk) section.deploy.m-battle:has(#info:not(.empty)) .teamstrip.v2 .ts {
+  padding: 3px 6px !important;
+}
+body:not(.desk) section.deploy.m-battle:has(#info:not(.empty)) .estrip {
+  padding: 3px 6px !important;
+}
+body:not(.desk) section.deploy.m-battle:has(#info:not(.empty)) #info.info.mini {
+  padding: 4px 7px !important;
+  font-size: 10.5px !important;
+  line-height: 1.2 !important;
+}
+body:not(.desk) section.deploy.m-battle:has(#info:not(.empty)) #info.info.mini .hrow {
+  margin-bottom: 2px !important;
+}
+body:not(.desk) section.deploy.m-battle:has(#info:not(.empty)) #info.info.mini button[data-act="hero-peek"] {
+  min-height: 24px !important;
+  padding: 2px 8px !important;
+  font-size: 10px !important;
+}
+
+/* 21-ladder: remove dark rounded pill artifact on player name & fit LEAGUES cleanly */
+#modal button.plink,
+.ptab button.plink,
+.ladhead button.plink,
+button.plink {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  padding: 0 !important;
+  color: #fff6dc !important;
+  min-height: 0 !important;
+}
+
+body:not(.desk) .ptab .pme {
+  padding: 4px 2px !important;
+  gap: 10px !important;
+}
+body:not(.desk) .ptab .ptabbtns {
+  margin: 4px 0 !important;
+  gap: 6px !important;
+}
+body:not(.desk) .ptab .ptabbtns button {
+  min-height: 34px !important;
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+}
+body:not(.desk) .ptab .acctlv .roadmap {
+  padding: 4px 0 !important;
+  gap: 6px !important;
+}
+body:not(.desk) .ptab .acctlv .rmn {
+  padding: 6px 5px !important;
+  min-height: 92px !important;
+}
+body:not(.desk) .ptab .lgh {
+  margin: 4px 0 3px !important;
+  font-size: 12px !important;
+}
+body:not(.desk) .ptab .lgscroll.mini .lgb {
+  padding: 6px 6px !important;
+  min-height: 82px !important;
+}
+body:not(.desk) .ptab .lgpath {
+  margin-top: 3px !important;
+}
