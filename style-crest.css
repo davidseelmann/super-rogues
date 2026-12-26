@@ -1530,3 +1530,235 @@ body:not(.desk) .ptab .lgscroll.mini .lgb {
 body:not(.desk) .ptab .lgpath {
   margin-top: 3px !important;
 }
+
+/* =========================================================================
+   v1.25 Visual Polish Pass — Ornaments, Toasts, Ladder Fit & Framing
+   ========================================================================= */
+
+/* 12-battle-result: Winged gold crest banner & double-hairline hero card */
+body:not(.desk) section.result.v2 {
+  overflow-x: clip !important;
+}
+body:not(.desk) section.result.v2 .rhead.win {
+  position: relative !important;
+  overflow: visible !important;
+  margin-inline: 18px !important;
+}
+body:not(.desk) section.result.v2 .rhead.win::before,
+body:not(.desk) section.result.v2 .rhead.win::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 34px;
+  height: 26px;
+  transform: translateY(-50%);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.72));
+}
+body:not(.desk) section.result.v2 .rhead.win::before {
+  left: -20px;
+  background-image: var(--atc-wing-l);
+}
+body:not(.desk) section.result.v2 .rhead.win::after {
+  right: -20px;
+  background-image: var(--atc-wing-r);
+}
+body:not(.desk) section.result.v2 .rheroes {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48), inset 0 0 0 1px rgba(229, 193, 118, 0.14), inset 0 1px 0 rgba(255, 240, 190, 0.16) !important;
+}
+
+/* 11-battle-paused: Sculpted winged PAUSED crest */
+.pause-crest {
+  position: relative !important;
+  overflow: visible !important;
+}
+.pause-crest::before,
+.pause-crest::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 26px;
+  height: 19px;
+  transform: translateY(-50%);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7));
+}
+.pause-crest::before {
+  left: -20px;
+  background-image: var(--atc-wing-l);
+}
+.pause-crest::after {
+  right: -20px;
+  background-image: var(--atc-wing-r);
+}
+
+/* 13-levelup: Gilded power choice cards with subtle right chevrons */
+.spec2 .card.opt {
+  position: relative !important;
+  padding-right: 30px !important;
+  background: linear-gradient(180deg, #162340 0%, #0e162b 100%) !important;
+  border: 1.5px solid rgba(229, 193, 118, 0.36) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 240, 190, 0.1) !important;
+}
+.spec2 .card.opt::after {
+  content: '›';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 800 22px/1 var(--fun);
+  color: rgba(245, 200, 76, 0.85);
+  pointer-events: none;
+}
+
+/* 14b-item-shop-bought: Dock #toast cleanly beside Item Shop header */
+body:has(section.shop) #toast {
+  left: auto !important;
+  right: 10px !important;
+  top: calc(51px + env(safe-area-inset-top)) !important;
+  transform: translateY(-6px) scale(0.96) !important;
+  max-width: min(60vw, 224px) !important;
+  padding: 4px 10px !important;
+  font-size: 10.5px !important;
+}
+body:has(section.shop) #toast.on {
+  transform: translateY(0) scale(1) !important;
+}
+
+/* 15-event-altar: Breathing room below top-docked #toast */
+body:not(.desk) section.event .evmed {
+  margin-top: 10px !important;
+}
+
+/* 16-gear-up: Cleanly fill hero portrait frame without extra empty box space */
+body:not(.desk) .sheet.gearsheet .gart {
+  width: 82px !important;
+  align-self: stretch !important;
+  overflow: hidden !important;
+  padding: 3px !important;
+  background: linear-gradient(180deg, #1b2847 0%, #10182e 100%) !important;
+  border: 1.5px solid var(--atc-gilt-line) !important;
+  border-radius: 14px !important;
+}
+body:not(.desk) .sheet.gearsheet .gart img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  border-radius: 10px !important;
+}
+@media (max-height: 680px) {
+  body:not(.desk) .sheet.gearsheet .gart {
+    width: 72px !important;
+  }
+}
+
+/* 18-postrun-league: Neutral gilded Gauntlet note & clean space above Next for .gtip */
+body:not(.desk) section.lpscr .lp-modal-wrap {
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+}
+body:not(.desk) section.lpscr .lp-body-grid {
+  flex: 0 0 auto !important;
+  gap: 8px !important;
+}
+body:not(.desk) section.lpscr .lp-left-crest-card {
+  padding: 8px 14px !important;
+}
+body:not(.desk) section.lpscr .lp-right-panel {
+  flex: 0 0 auto !important;
+  justify-content: flex-start !important;
+  padding: 12px 14px !important;
+  gap: 10px !important;
+}
+body:not(.desk) section.lpscr .lp-delta-row {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body:not(.desk) section.lpscr .lp-delta-val {
+  font-size: 40px !important;
+  line-height: 1 !important;
+}
+body:not(.desk) section.lpscr .rank-protect-badge {
+  padding: 7px 10px !important;
+  gap: 8px !important;
+}
+body:not(.desk) section.lpscr .lp-horiz-track {
+  height: 20px !important;
+  max-height: 20px !important;
+  min-height: 20px !important;
+}
+.lpscr .vmcall.streak-sub-note,
+body.desk .lpscr .vmcall.streak-sub-note {
+  border: 1px solid rgba(229, 193, 118, 0.24) !important;
+  border-left: 1px solid rgba(229, 193, 118, 0.24) !important;
+  background: rgba(11, 17, 34, 0.72) !important;
+  padding: 5px 10px !important;
+  font-size: 11.5px !important;
+}
+body:not(.desk) section.lpscr .vmpromo:empty {
+  display: none !important;
+}
+
+/* 21-ladder: Fit full LEAGUES cards + bottom tier progress path (.lgpath) unclipped */
+body:not(.desk) .ptab {
+  gap: 3px !important;
+}
+body:not(.desk) .ptab .pme {
+  padding: 2px 2px !important;
+}
+body:not(.desk) .ptab .pme .pwho img,
+body:not(.desk) .ptab .pme .av {
+  width: 44px !important;
+  height: 44px !important;
+}
+body:not(.desk) .ptab .ptabbtns {
+  margin: 2px 0 !important;
+}
+body:not(.desk) .ptab .ptabbtns button {
+  min-height: 30px !important;
+  padding: 4px 10px !important;
+}
+body:not(.desk) .ptab .acctlv .alh {
+  margin-bottom: 2px !important;
+}
+body:not(.desk) .ptab .acctlv .roadmap {
+  padding: 2px 0 !important;
+}
+body:not(.desk) .ptab .acctlv .rmn {
+  min-height: 70px !important;
+  padding: 3px 4px !important;
+  gap: 2px !important;
+}
+body:not(.desk) .ptab .acctlv .rmn img,
+body:not(.desk) .ptab .acctlv .rmn .ico {
+  width: 34px !important;
+  height: 34px !important;
+}
+body:not(.desk) .ptab .xpnote-grid {
+  padding: 3px 7px !important;
+  gap: 1px 6px !important;
+  margin: 2px 0 !important;
+  font-size: 10px !important;
+}
+body:not(.desk) .ptab .lgh {
+  margin: 2px 0 2px !important;
+}
+body:not(.desk) .ptab .lgscroll.mini .lgb {
+  min-height: 64px !important;
+  padding: 4px 5px !important;
+  gap: 2px !important;
+}
+body:not(.desk) .ptab .lgpath {
+  margin: 4px 0 4px !important;
+  padding: 0 2px 6px !important;
+}
+

@@ -580,7 +580,7 @@
     { id: 'level', up: true, when: () => U.run.pending.length && U.run.phase !== 'deploy', at: '.spec2', text: 'Level up! Pick one of two specialization perks for this hero.' },
     { id: 't_win', up: true, when: () => U.run.phase === 'over' && U.run.result === 'clear' && !U.run.tower, at: '.vichteam, .vicart', text: 'Bosses defeated! Enter the Gauntlet to test your build.' },
     { id: 't_tower', up: true, when: () => U.run.phase === 'tower' && (!U.run.tower || U.run.tower.status === 'gate'), at: '.trules', text: 'Climb floor by floor: each tier is tougher and awards bonus LP.' },
-    { id: 'league', up: true, when: () => U.run.phase === 'over' && U.run.result !== 'gauntlet' && (U.run.overStep || 1) === 1 && !!document.querySelector('#lpmeter'), at: '.rank-protect-badge, .lp-horiz-bar-wrap, #lpmeter', text: 'League points: earn LP to climb tiers from Bronze to Master.' },
+    { id: 'league', up: true, when: () => U.run.phase === 'over' && U.run.result !== 'gauntlet' && (U.run.overStep || 1) === 1 && !!document.querySelector('#lpmeter'), at: '.lp-footer, .overbar', text: 'League points: earn LP to climb tiers from Bronze to Master.' },
     { id: 'chest', up: true, when: () => U.run.phase === 'over' && U.run.overStep === 2, at: '.over .bar, #chest', text: 'Account XP: level up to unlock new heroes, items and powers.' },
   ];
   // the tips seen in this version of the tutorial; the version finished (or turned off)
