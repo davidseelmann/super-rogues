@@ -3,6 +3,7 @@
 > **Art direction:** Cohesive dark-sapphire tactical RPG aesthetic (**"Arcane Tactical Crest"**) — deep midnight-sapphire atmospheric backdrops, sculpted navy-slate cards with warm gilded hairline borders (`#e5c176` at low–medium opacity), crisp inner top specular highlights, beveled diamond corner motifs, and strict visual restraint.
 > **Implementation strategy:** Modular scalable **9-slice SVG/CSS kit** (`style-crest.css`) — reusable ornate gilded borders, diamond corners, winged crest banners, sculpted beveled gold/slate button skins, and gilded portrait sockets rendered via inline crisp SVG/CSS so **every asset scales cleanly across `360×640`, `390×740`, `412×915` (20:9), and desktop** with zero letterboxing, zero hitbox drift, and zero raster weight.
 > **Complete target set:** All **23/23** full AAA visual target PNGs (`01-title.png` – `22-profile.png`, including `14b-item-shop-bought.png`) were generated via `generate_image` in exact 1:1 filename parity with `ui-audit/before/`.
+> **Hybrid 9-slice WebP UI Kit (`v1.27`):** `art/ui/` holds 10 lightweight reusable WebP assets (~134 KB total): `logo-crest`, `btn-gold`, `btn-slate`, `panel-frame`, `sheet-crest`, `banner-winged-gold`, `bg-arcane-circle`, `gauntlet-tower`, `treasure-chest`, and `altar-medallion` layered with live crisp HTML/CSS controls so every phone screen scales cleanly with zero hitbox drift.
 
 ---
 
@@ -25,8 +26,8 @@
 
 ## Generated AAA Target Images (23/23)
 
-1. **`01-title.png`** — Deep spotlight backdrop behind the hex pedestal, clean `Lv. 1` + separated crown/chest bar, redundant `"Tap Play..."` hint quieted, beveled gold `▶ PLAY`, thicker Daily Quests progress track + `0/3` pill, discrete `v1.26` cleanly tucked above the Android bottom gesture bar.
-2. **`02-menu-settings.png`** — Grounded gilded bottom sheet grouping **Play & Account** rows cleanly above a **Settings** 2×2 tactile grid with real ON/OFF pill switches (removing the misleading `→` arrow on `Haptics`), subtle `Balance stats` footer link beside `Super Rogues · v1.26`.
+1. **`01-title.png`** — Deep spotlight backdrop behind the hex pedestal, clean `Lv. 1` + separated crown/chest bar, redundant `"Tap Play..."` hint quieted, beveled gold `▶ PLAY`, thicker Daily Quests progress track + `0/3` pill, discrete `v1.27` cleanly tucked above the Android bottom gesture bar.
+2. **`02-menu-settings.png`** — Grounded gilded bottom sheet grouping **Play & Account** rows cleanly above a **Settings** 2×2 tactile grid with real ON/OFF pill switches (removing the misleading `→` arrow on `Haptics`), subtle `Balance stats` footer link beside `Super Rogues · v1.27`.
 3. **`03-quests.png`** — Connected 7-day milestone streak track (highlighting next day + golden chest on Day 7), high-contrast thick quest progress bars with tinted XP/crown pills, refined sapphire `Today's Challenge` card + beveled gold `Play Daily` CTA.
 4. **`04-heroes-roster.png`** — Gilded active `Tank` filter pill (no cyan ring), `15/51 unlocked` header pill, sculpted class-tinted hero frames, and **fixed locked cards**: `🔒 Lv X` badge centered neatly inside the frosted silhouette box with zero collision over `??? / Locked`.
 5. **`05-hero-draft.png`** — Soft top dark scrim behind `① Hero ② Fight!` and `Pick your first hero` over the stained-glass backdrop, confetti clear of hero faces, crisp `HP`/`ATK`/`RNG` stat pills, full single-word roles (`HEALER`, `MAGE`) on collapsed side cards (no `HEALER · R...` truncation).
