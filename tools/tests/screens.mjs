@@ -148,7 +148,7 @@ while (steps++ < 160) {
   if (st.phase === 'tower' && await ev(`!!document.querySelector('[data-act=tower-skip]')`)) { await click('[data-act=tower-skip]'); await sleep(200); continue; }   // v91: a completed run meets the Gauntlet gate first
   if (st.phase === 'over') break;
   if (await ev(`!!document.querySelector('[data-act=upgrade-path]')`)) { if (!globalThis.__sawUpgrade) { globalThis.__sawUpgrade = 1; await shot('07d-upgrade'); await noHScroll('boss upgrade'); await noVScroll('boss upgrade'); } await click('[data-act=upgrade-path]'); await sleep(120); continue; }
-  if (await ev(`!!document.querySelector('[data-act=spec]')`)) { if (!sawLevel) { await shot('07-levelup'); await noVScroll('level up'); sawLevel = true; } await click('[data-act=spec]'); await sleep(80); continue; }
+  if (await ev(`!!document.querySelector('[data-act=spec]')`)) { if (!sawLevel) { await sleep(1600); await shot('07-levelup'); await noVScroll('level up'); sawLevel = true; } await click('[data-act=spec]'); await sleep(80); continue; }
   if (st.phase === 'map') {
     // prefer medium fights and shops so the run goes the distance
     await ev(`(() => { const b = [...document.querySelectorAll('[data-act=choose]')]; const pref = b.find(x => /Item Shop|Hero Shop|Medium|Easy/.test(x.textContent) && !x.classList.contains('b-duel')) || b.find(x => !x.classList.contains('b-duel')) || b[0]; pref.click(); })()`);
@@ -386,12 +386,12 @@ if (!REMOTE) {
   await noVScroll('run complete');
   for (let k = 0; k < 60 && !(await ev(`!!document.querySelector('#lpmeter')`)); k++) await sleep(100);
   ok(await ev(`!document.querySelector('.vmtro') && /Run complete/.test(document.querySelector('.lpwhy').textContent) && !/duel|PvP lost/.test(document.querySelector('.lpwhy').textContent)`), 'v96: the league screen counts the completed run (no duels, no trophies)');
-  await shot('19c-complete-league'); await noHScroll('run complete, league'); await noVScroll('run complete, league');
+  await sleep(1700); await shot('19c-complete-league'); await noHScroll('run complete, league'); await noVScroll('run complete, league');
   for (let k = 0; k < 50 && !(await ev(`!!document.querySelector('[data-act=over-next]')`)); k++) await sleep(100);
   await click('[data-act=over-next]'); await sleep(400);
   for (let k = 0; k < 150 && !(await ev(xpDone)); k++) await sleep(100);
   ok(await ev(`document.querySelectorAll('.vmwrap.xp .xplines li').length >= 2`), 'v46: the completed run pays XP (played, the final fight, firsts)');
-  await shot('19b-complete-xp'); await noVScroll('run complete, XP counted');
+  await sleep(1200); await shot('19b-complete-xp'); await noVScroll('run complete, XP counted');
   await click('[data-act=scores]');
   for (let k = 0; k < 30 && !(await ev(`!!document.querySelector('#modal table')`)); k++) await sleep(100);
   const ladder = await ev(`document.querySelector('#modal').textContent`);

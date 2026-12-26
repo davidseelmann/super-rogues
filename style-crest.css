@@ -1762,3 +1762,183 @@ body:not(.desk) .ptab .lgpath {
   padding: 0 2px 6px !important;
 }
 
+/* =========================================================================
+   v1.26 Illustrated UI Props, Centered Loot Cards & Gilded Bevel Polish
+   ========================================================================= */
+
+/* 17-gauntlet-gate: Illustrated tower prop + compact gilded floor pills */
+.towerart.has-art {
+  width: auto !important;
+  margin: 2px auto 4px !important;
+  padding-top: 0 !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+.towerart.has-art .tcrown {
+  /* Keep in DOM for confetti anchor while painted crown shines in artwork */
+  position: absolute !important;
+  top: 6px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  font-size: 16px !important;
+}
+.towerart.has-art .tower-art-img {
+  display: block;
+  width: 148px;
+  height: 148px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 22px rgba(245, 185, 42, 0.22));
+  margin: -4px auto -6px;
+}
+.towerart.has-art .tdoor,
+.towerart.has-art .tglow {
+  display: none !important;
+}
+.towerart.has-art .tfloors {
+  display: flex !important;
+  flex-direction: row-reverse !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+.towerart.has-art .tfl {
+  width: 28px !important;
+  height: 22px !important;
+  border-radius: 7px !important;
+  background: linear-gradient(180deg, #192647 0%, #0f1830 100%) !important;
+  border: 1px solid rgba(229, 193, 118, 0.34) !important;
+  color: #cbd5e1 !important;
+  font: 800 11px/1 var(--fun) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  animation: none !important;
+}
+.towerart.has-art .tfl.cur {
+  background: linear-gradient(180deg, #ffe374 0%, #d98d0b 100%) !important;
+  border-color: #fff0ad !important;
+  color: #1a1104 !important;
+  box-shadow: 0 0 10px rgba(245, 185, 42, 0.45) !important;
+}
+.towerart.has-art .tfl.done {
+  background: linear-gradient(180deg, #164e3b 0%, #0f2f26 100%) !important;
+  border-color: rgba(40, 201, 126, 0.65) !important;
+  color: #6ee7b7 !important;
+}
+.towerart.has-art .tfl.fell {
+  background: linear-gradient(180deg, #4c1d28 0%, #2a1118 100%) !important;
+  border-color: rgba(229, 72, 93, 0.72) !important;
+  color: #fecdd3 !important;
+}
+@media (max-height: 680px) {
+  .towerart.has-art .tower-art-img {
+    width: 112px;
+    height: 112px;
+    margin: -6px auto -4px;
+  }
+  .towerart.has-art .tfl {
+    width: 24px !important;
+    height: 19px !important;
+    font-size: 10px !important;
+  }
+  body:not(.desk) .towerscr.gate .towerart.has-art {
+    transform: none !important;
+    margin: 0 auto 2px !important;
+  }
+}
+
+/* 19-postrun-xp: Illustrated treasure chest & perfectly centered loot row */
+body:not(.desk) section.xpscr .xp-bottom-loot-tier .chestzone {
+  padding-top: 8px !important;
+  padding-bottom: 44px !important;
+  gap: 10px !important;
+}
+body:not(.desk) section.xpscr .chest-wrap-3d {
+  width: 210px !important;
+  height: 170px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+body.desk section.xpscr .chest-wrap-3d {
+  width: 224px !important;
+  height: 182px !important;
+}
+.chest-art-img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 10px 24px rgba(245, 185, 42, 0.28)) !important;
+}
+@media (max-height: 680px) {
+  body:not(.desk) section.xpscr .chest-wrap-3d {
+    width: 132px !important;
+    height: 106px !important;
+  }
+}
+.chestzone .loot.loot-cards-row,
+body:not(.desk) section.xpscr .loot.loot-cards-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0 4px !important;
+  box-sizing: border-box !important;
+}
+body:not(.desk) section.xpscr .loot-card-3d {
+  background: linear-gradient(180deg, #192647 0%, #0f182e 100%) !important;
+  border: 1.5px solid rgba(229, 193, 118, 0.52) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 240, 190, 0.16) !important;
+}
+
+/* 15-event-altar: Runic circular medallion art + gilded bezel across events */
+section.event .evmed {
+  width: 78px !important;
+  height: 78px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 2px solid rgba(229, 193, 118, 0.72) !important;
+  box-shadow: 0 0 0 4px rgba(10, 16, 32, 0.9), 0 0 0 5.5px rgba(229, 193, 118, 0.28), 0 10px 28px rgba(0, 0, 0, 0.62) !important;
+}
+section.event .evmed.has-art {
+  background: #0c1428 !important;
+  width: 88px !important;
+  height: 88px !important;
+}
+section.event .evmed .evmed-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+body.desk section.event .evmed.has-art {
+  width: 118px !important;
+  height: 118px !important;
+}
+@media (max-height: 680px) {
+  section.event .evmed.has-art {
+    width: 68px !important;
+    height: 68px !important;
+  }
+}
+
+/* Subtle gilded inner-bevel polish on primary sheets & gold CTAs */
+#modal .sheet {
+  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.92), inset 0 0 0 1px rgba(229, 193, 118, 0.12), inset 0 1px 0 rgba(255, 238, 186, 0.22) !important;
+}
+button.primary:not(:disabled):not(.locked),
+.fight-gold-btn:not(.locked):not(:disabled),
+section.result.v2 .bar button.proceed-cta:not(:disabled),
+.molten-gold-cta:not(:disabled),
+.pause-resume:not(:disabled) {
+  box-shadow: 0 4px 0 #8a5104, 0 8px 22px rgba(245, 185, 42, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.72), inset 0 -2px 0 rgba(160, 92, 4, 0.38) !important;
+}
+
+

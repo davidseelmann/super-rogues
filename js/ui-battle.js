@@ -581,7 +581,7 @@
     // server's floors (the top one = the champion); a crowned climb ends at its own floor, under the crown. Before the height is known (the gate) it draws 3.
     const top = T.champion ? Math.max(1, T.wins | 0) : Math.max(T.peak ? 2 : 3, T.peak || 0, T.floor || 1), shown = Math.min(top, 7), from = Math.max(1, Math.min((T.floor || 1) - 2, top - shown + 1));
     let fl = ''; for (let k = from + shown - 1; k >= from; k--) fl += `<span class="tfl ${k < (T.floor || 1) || (T.status === 'over' && T.champion && k <= T.wins) ? 'done' : k === (T.floor || 1) && T.status !== 'over' ? 'cur' : k === (T.floor || 1) && !T.champion ? 'fell' : ''}" style="--k:${k - from}"><b>${k}</b></span>`;
-    return `<div class="towerart ${T.champion ? 'crowned' : ''}" aria-hidden="true"><span class="tcrown">👑</span><div class="tfloors">${fl}</div><span class="tdoor"></span><span class="tglow"></span></div>`;
+    return `<div class="towerart has-art ${T.champion ? 'crowned' : ''}" aria-hidden="true"><span class="tcrown">👑</span><img class="tower-art-img" src="art/ui/gauntlet-tower.webp" alt=""><div class="tfloors">${fl}</div><span class="tdoor"></span><span class="tglow"></span></div>`;
   }
   // the champion's card (name, team,
   // floors climbed, climbers stopped), loaded once per gate from GET /api/elo?champ=1. Until it arrives (or offline) the plain rule shows.

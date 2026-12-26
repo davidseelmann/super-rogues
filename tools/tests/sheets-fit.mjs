@@ -1,6 +1,7 @@
 // v120 (review #208, David: every detailed description must fit a phone screen without scrolling): opens every hero's Details sheet (with and without a power
 // picked) at 390x740 and 360x640 and lists the ones that would scroll. Usage: node tools/tests/sheets-fit.mjs
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), PORT = 3798, CDP = 9438, sleep = ms => new Promise(r => setTimeout(r, ms));

@@ -95,7 +95,8 @@
   // 3 choices with a visible price or risk; some ask you to pick the hero, item or item type they apply to
   function eventHTML() {
     const e = EVENT[U.run.cur.id], chs = Run.eventChoices(U.run);
-    const head = `<section class="event ev-${e.rar || 'common'}">${U.run.cur.done || U.run.cur.pick != null ? '' : `<button class="evskipb" data-act="leave">Skip ${I('arrow')}</button>`}<div class="evmed">${evIcon(e.id)}</div>${EV_RAR[e.rar] ? `<p class="center"><span class="evrar">${EV_RAR[e.rar]}</span></p>` : ''}<h2>${esc(e.name)}</h2>${U.run.cur.done ? '' : `<p>${esc(e.text)}</p>`}`;
+    const evMedInner = e.id === 'altar' ? `<img class="evmed-art" src="art/ui/altar-medallion.webp" alt="">` : evIcon(e.id);
+    const head = `<section class="event ev-${e.rar || 'common'}">${U.run.cur.done || U.run.cur.pick != null ? '' : `<button class="evskipb" data-act="leave">Skip ${I('arrow')}</button>`}<div class="evmed ${e.id === 'altar' ? 'has-art' : ''}">${evMedInner}</div>${EV_RAR[e.rar] ? `<p class="center"><span class="evrar">${EV_RAR[e.rar]}</span></p>` : ''}<h2>${esc(e.name)}</h2>${U.run.cur.done ? '' : `<p>${esc(e.text)}</p>`}`;
     if (U.run.cur.done) return head + `${gainsHTML(U.run.cur.gains)}<div class="card result">${fmt(U.run.cur.done)}</div><div class="bar"><button class="primary big" data-act="leave">Continue ${I('arrow')}</button></div></section>`;
     const pickCh = U.run.cur.pick != null ? chs[U.run.cur.pick] : null;
     if (pickCh) {
@@ -244,21 +245,31 @@
     await wait(450); if (!live()) return;
     if (B.Juice) B.Juice.countUp(big, 0, lg.delta, 900, v => (v > 0 ? '+' : '') + v); sfx(lg.delta >= 0 ? 'coin' : 'deny');
     const pct = x => Math.max(0, Math.min(100, 100 * x / R.step));
+    const from = lg.from || { league: lg.league, lp: Math.max(0, lg.lp - lg.delta) };
+    const fmtFoot = (lgi, v) => lgi >= L.length - 1 ? `${v} LP` : `${v}/${R.step} LP`;
+    const countFoot = (lgi, a, b, ms) => { if (horizTxt && B.Juice && !fast) B.Juice.countUp(horizTxt, a, b, ms, v => fmtFoot(lgi, v)); else if (horizTxt) horizTxt.textContent = fmtFoot(lgi, b); };
     if (lg.promoted) {
+      countFoot(from.league, from.lp, R.step, 800);
       await go(100, 800); if (!live()) return;
       setLeague(lg.league); if (fill) { fill.style.transition = 'none'; fill.style.width = '0%'; void fill.offsetWidth; }
       sfx('levelup'); if (B.Juice) B.Juice.confettiAt(m, 80);
       const p = $('#lppromo'); if (p) { p.innerHTML = `<b>Promoted to ${leagueName(lg.league)}!</b>${lg.crowns ? ` <span class="crn">+${lg.crowns} 👑</span>` : ''}`; p.classList.add('pop'); }
+      countFoot(lg.league, 0, lg.lp, 700);
       await go(pct(lg.lp), 700);
     } else if (lg.demoted) {
+      countFoot(from.league, from.lp, 0, 700);
       await go(0, 700); if (!live()) return;
       setLeague(lg.league); m.classList.add('fizzle'); if (fill) { fill.style.transition = 'none'; fill.style.width = '100%'; void fill.offsetWidth; }
       sfx('deny');
       const p = $('#lppromo'); if (p) { p.innerHTML = `<b class="lose">Dropped to ${leagueName(lg.league)}</b>`; p.classList.add('pop'); }
+      countFoot(lg.league, R.step, lg.lp, 700);
       await go(pct(lg.lp), 700);
-    } else await go(pct(lg.lp), 1000);
+    } else {
+      countFoot(lg.league, from.lp, lg.lp, 1000);
+      await go(pct(lg.lp), 1000);
+    }
     if (!live()) return;
-    const footVal = lg.league >= L.length - 1 ? `${lg.lp} LP` : `${lg.lp}/${R.step} LP`;
+    const footVal = fmtFoot(lg.league, lg.lp);
     if (foot) foot.textContent = footVal;
     if (horizTxt) horizTxt.textContent = footVal;
     fitOver();
@@ -283,34 +294,7 @@
       <polygon points="50,10 88,26 88,72 50,96 12,72 12,26" fill="#78350f" opacity="0.3"/>
     </svg>`;
 
-    const chestSVG = `<svg class="fantasy-chest-3d" viewBox="0 0 160 140" aria-hidden="true">
-      <defs>
-        <radialGradient id="chestGlowRad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/>
-          <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.5"/>
-          <stop offset="100%" stop-color="#78350f" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <!-- Volumetric Light Rays -->
-      <path class="chest-rays" d="M30 60 L10 10 L150 10 L130 60 Z" fill="url(#chestGlowRad)"/>
-      <!-- Lower Chest Base -->
-      <rect x="25" y="70" width="110" height="58" rx="6" fill="#543315" stroke="#261505" stroke-width="3"/>
-      <!-- Wooden Planks Detail -->
-      <line x1="25" y1="90" x2="135" y2="90" stroke="#3b220b" stroke-width="2"/>
-      <line x1="25" y1="110" x2="135" y2="110" stroke="#3b220b" stroke-width="2"/>
-      <!-- Iron / Gold Trim Vertical Straps -->
-      <rect x="36" y="70" width="16" height="58" fill="#d97706" stroke="#78350f" stroke-width="2"/>
-      <rect x="108" y="70" width="16" height="58" fill="#d97706" stroke="#78350f" stroke-width="2"/>
-      <rect x="72" y="70" width="16" height="58" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
-      <!-- Keyhole Plaque -->
-      <rect x="73" y="78" width="14" height="18" rx="3" fill="#fde047" stroke="#78350f" stroke-width="1.5"/>
-      <circle cx="80" cy="84" r="2.5" fill="#291605"/>
-      <polygon points="78.5,85 81.5,85 82,91 78,91" fill="#291605"/>
-      <!-- Open Lid Banding -->
-      <path d="M20 70 C20 35, 45 25, 80 25 C115 25, 140 35, 140 70 Z" fill="#6a401c" stroke="#261505" stroke-width="3"/>
-      <path d="M36 70 C36 40, 52 30, 80 30 C108 30, 124 40, 124 70" fill="none" stroke="#d97706" stroke-width="8"/>
-      <path d="M72 70 C72 38, 76 28, 80 28 C84 28, 88 38, 88 70" fill="none" stroke="#f59e0b" stroke-width="8"/>
-    </svg>`;
+    const chestSVG = `<img class="fantasy-chest-3d chest-art-img" src="art/ui/treasure-chest.webp" alt="">`;
 
     const chestLoot = `<div class="chestzone ${n ? (done ? 'open' : 'will') : 'shut'}" id="chest">
         <b class="cheer" id="cheer">LEVEL UP!</b>

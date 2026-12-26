@@ -25,8 +25,8 @@
 
 ## Generated AAA Target Images (23/23)
 
-1. **`01-title.png`** — Deep spotlight backdrop behind the hex pedestal, clean `Lv. 1` + separated crown/chest bar, redundant `"Tap Play..."` hint quieted, beveled gold `▶ PLAY`, thicker Daily Quests progress track + `0/3` pill, discrete `v1.25` cleanly tucked above the Android bottom gesture bar.
-2. **`02-menu-settings.png`** — Grounded gilded bottom sheet grouping **Play & Account** rows cleanly above a **Settings** 2×2 tactile grid with real ON/OFF pill switches (removing the misleading `→` arrow on `Haptics`), subtle `Balance stats` footer link beside `Super Rogues · v1.25`.
+1. **`01-title.png`** — Deep spotlight backdrop behind the hex pedestal, clean `Lv. 1` + separated crown/chest bar, redundant `"Tap Play..."` hint quieted, beveled gold `▶ PLAY`, thicker Daily Quests progress track + `0/3` pill, discrete `v1.26` cleanly tucked above the Android bottom gesture bar.
+2. **`02-menu-settings.png`** — Grounded gilded bottom sheet grouping **Play & Account** rows cleanly above a **Settings** 2×2 tactile grid with real ON/OFF pill switches (removing the misleading `→` arrow on `Haptics`), subtle `Balance stats` footer link beside `Super Rogues · v1.26`.
 3. **`03-quests.png`** — Connected 7-day milestone streak track (highlighting next day + golden chest on Day 7), high-contrast thick quest progress bars with tinted XP/crown pills, refined sapphire `Today's Challenge` card + beveled gold `Play Daily` CTA.
 4. **`04-heroes-roster.png`** — Gilded active `Tank` filter pill (no cyan ring), `15/51 unlocked` header pill, sculpted class-tinted hero frames, and **fixed locked cards**: `🔒 Lv X` badge centered neatly inside the frosted silhouette box with zero collision over `??? / Locked`.
 5. **`05-hero-draft.png`** — Soft top dark scrim behind `① Hero ② Fight!` and `Pick your first hero` over the stained-glass backdrop, confetti clear of hero faces, crisp `HP`/`ATK`/`RNG` stat pills, full single-word roles (`HEALER`, `MAGE`) on collapsed side cards (no `HEALER · R...` truncation).
