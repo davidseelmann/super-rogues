@@ -1854,8 +1854,8 @@ body:not(.desk) section.xpscr .xp-bottom-loot-tier .chestzone {
   gap: 10px !important;
 }
 body:not(.desk) section.xpscr .chest-wrap-3d {
-  width: 210px !important;
-  height: 170px !important;
+  width: 184px !important;
+  height: 148px !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -1864,7 +1864,9 @@ body.desk section.xpscr .chest-wrap-3d {
   width: 224px !important;
   height: 182px !important;
 }
-.chest-art-img {
+.chest-art-img,
+body:not(.desk) section.xpscr .chest-wrap-3d .fantasy-chest-3d.chest-art-img,
+body.desk section.xpscr .chest-wrap-3d .fantasy-chest-3d.chest-art-img {
   display: block !important;
   width: 100% !important;
   height: 100% !important;
@@ -1875,8 +1877,8 @@ body.desk section.xpscr .chest-wrap-3d {
 }
 @media (max-height: 680px) {
   body:not(.desk) section.xpscr .chest-wrap-3d {
-    width: 132px !important;
-    height: 106px !important;
+    width: 112px !important;
+    height: 90px !important;
   }
 }
 .chestzone .loot.loot-cards-row,
@@ -1942,7 +1944,7 @@ section.result.v2 .bar button.proceed-cta:not(:disabled),
 }
 
 /* =========================================================================
-   v1.27 Hybrid Custom Painted 9-Slice WebP UI Kit (art/ui/*.webp)
+   v1.27–v1.28 Hybrid Custom Painted 9-Slice WebP UI Kit (art/ui/*.webp)
    Live HTML hitboxes/text layered cleanly over crisp scalable WebP skins.
    All border-image elements keep matching opaque background-color for AA.
    ========================================================================= */
@@ -1987,6 +1989,7 @@ body:not(.desk) section.towerscr {
 /* 9-slice sculpted painted Gold primary CTA (btn-gold.webp: 240x101) */
 button.primary:not(:disabled):not(.locked),
 .playnow:not(:disabled),
+#screen .draft-stage button.draft-pick-btn:not(:disabled),
 .fight-gold-btn:not(.locked):not(:disabled),
 section.result.v2 .bar button.proceed-cta:not(:disabled),
 .molten-gold-cta:not(:disabled),
@@ -2001,7 +2004,7 @@ section.result.v2 .bar button.proceed-cta:not(:disabled),
   border-image-slice: 24 68 24 68 fill !important;
   border-image-width: 9px 22px !important;
   border-image-repeat: stretch !important;
-  border-radius: 0 !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
   padding: 2px 6px !important;
   color: #1a1104 !important;
@@ -2010,6 +2013,7 @@ section.result.v2 .bar button.proceed-cta:not(:disabled),
 }
 button.primary:not(:disabled):not(.locked):active,
 .playnow:not(:disabled):active,
+#screen .draft-stage button.draft-pick-btn:not(:disabled):active,
 .fight-gold-btn:not(.locked):not(:disabled):active,
 section.result.v2 .bar button.proceed-cta:not(:disabled):active,
 .molten-gold-cta:not(:disabled):active,
@@ -2030,6 +2034,7 @@ button.primary.qdaily-btn:not(:disabled) {
 @media (max-height: 670px) {
   button.primary:not(:disabled):not(.locked),
   .playnow:not(:disabled),
+  #screen .draft-stage button.draft-pick-btn:not(:disabled),
   .fight-gold-btn:not(.locked):not(:disabled),
   section.result.v2 .bar button.proceed-cta:not(:disabled),
   .molten-gold-cta:not(:disabled) {
@@ -2039,7 +2044,7 @@ button.primary.qdaily-btn:not(:disabled) {
   }
 }
 
-/* 9-slice sculpted painted Slate secondary buttons (btn-slate.webp: 180x88) */
+/* 9-slice sculpted beveled Steel-Slate secondary buttons (btn-slate.webp: 180x88) */
 body:not(.desk) section.result.v2 .bar .rmorebtn,
 body:not(.desk) section.shop .bar .reroll,
 body:not(.desk) .towerscr .overbar button:not(.primary),
@@ -2051,13 +2056,13 @@ body:not(.desk) .gdb button:not(.primary) {
   background-image: none !important;
   background-clip: padding-box !important;
   border-style: solid !important;
-  border-width: 8px 10px !important;
+  border-width: 9px 11px !important;
   border-color: transparent !important;
   border-image-source: url("art/ui/btn-slate.webp") !important;
-  border-image-slice: 22 26 22 26 fill !important;
-  border-image-width: 8px 10px !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-image-width: 9px 11px !important;
   border-image-repeat: stretch !important;
-  border-radius: 0 !important;
+  border-radius: 10px !important;
   box-shadow: none !important;
   color: #f1f5f9 !important;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45)) !important;
@@ -2070,7 +2075,7 @@ body:not(.desk) .gbar button[data-act="gear-auto"],
 body:not(.desk) .gdb button:not(.primary) {
   border-width: 6px 9px !important;
   border-image-width: 6px 9px !important;
-  padding: 1px 6px !important;
+  padding: 0 6px !important;
 }
 
 /* 9-slice ornate gilded sapphire panels (panel-frame.webp: 180x180) */
@@ -2121,6 +2126,11 @@ body:not(.desk) #modal .sheet {
   box-shadow: none !important;
   filter: drop-shadow(0 -10px 30px rgba(0, 0, 0, 0.8)) !important;
   padding-top: 0 !important;
+  scrollbar-width: none !important;
+}
+body:not(.desk) #modal .sheet::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
 }
 body:not(.desk) #modal .sheet .shead {
   position: relative !important;
@@ -2145,19 +2155,30 @@ body:not(.desk) #modal .sheet .shead::before {
 body:not(.desk) #modal .sheet.gearsheet {
   border-width: 8px 6px 0 6px !important;
   border-image-width: 8px 6px 0 6px !important;
-  padding-bottom: 4px !important;
+  padding-bottom: 3px !important;
   gap: 2px !important;
 }
 body:not(.desk) #modal .sheet.gearsheet .shead {
-  padding: 6px 10px 4px !important;
+  padding: 4px 10px 3px !important;
 }
 body:not(.desk) #modal .sheet.gearsheet .shead::before {
   width: 68px;
   height: 15px;
   top: 0px;
 }
+body:not(.desk) #modal .sheet.gearsheet .gdet {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
+body:not(.desk) #modal .sheet.gearsheet .gbag {
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+}
 body:not(.desk) #modal .sheet.gearsheet .gbar {
-  margin-top: 1px !important;
+  margin-top: 0 !important;
+}
+body:not(.desk) #modal .sheet.gearsheet .gbar button {
+  min-height: 40px !important;
 }
 @media (max-height: 670px) {
   body:not(.desk) #modal .sheet.gearsheet .gdet {
@@ -2173,6 +2194,30 @@ body:not(.desk) #modal .sheet.gearsheet .gbar {
   body:not(.desk) #modal .sheet.gearsheet .gbar button {
     min-height: 36px !important;
   }
+}
+
+/* 11-battle-paused: Painted Winged Gold PAUSED Banner */
+body:not(.desk) .pause-crest::before,
+body:not(.desk) .pause-crest::after {
+  content: none !important;
+  display: none !important;
+}
+body:not(.desk) .pause-crest {
+  background: url("art/ui/banner-winged-gold.webp") center / 100% 100% no-repeat !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-width: 244px !important;
+  min-height: 76px !important;
+  padding: 18px 46px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 24px !important;
+  letter-spacing: 1.6px !important;
+  color: #fff4cc !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) !important;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65)) !important;
 }
 
 /* 12-battle-result: Painted Winged Victory Banner Plate (banner-winged-gold.webp: 640x184) */
@@ -2221,6 +2266,79 @@ body:not(.desk) section.result.v2 .rhead.win .rwhat {
   body:not(.desk) section.result.v2 .rhead.win h2.headline {
     font-size: 23px !important;
   }
+}
+
+/* 12-battle-result: Keep hero name, MVP, LEVEL UP! & Lv transition on a single crisp line */
+body:not(.desk) section.result.v2 .rh .rhn {
+  flex-wrap: nowrap !important;
+  gap: 5px !important;
+}
+body:not(.desk) section.result.v2 .rh .rhn > b {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+body:not(.desk) section.result.v2 .rh .rhn .badge-levelup {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  margin-left: 0 !important;
+  padding: 2px 6px !important;
+  font-size: 10px !important;
+  letter-spacing: 0.3px !important;
+}
+body:not(.desk) section.result.v2 .rh .rhn .lv,
+body:not(.desk) section.result.v2 .rh .rhn .lv-trans {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  font-size: 12px !important;
+}
+
+/* 15-event-altar: Dock #toast at bottom open space so Altar Medallion stays 100% clear */
+body:has(section.event) #toast {
+  top: auto !important;
+  bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translate(-50%, 6px) scale(0.96) !important;
+}
+body:has(section.event) #toast.on {
+  transform: translate(-50%, 0) scale(1) !important;
+}
+
+/* 17-gauntlet-gate: Crisp single-line Enter the Gauntlet CTA beside sleek Skip */
+body:not(.desk) section.towerscr .overbar.two > button:not(.cta) {
+  flex: 0 0 84px !important;
+  min-height: 54px !important;
+}
+body:not(.desk) section.towerscr .overbar.two > button.cta {
+  flex: 1 1 auto !important;
+  min-height: 54px !important;
+  font-size: 16.5px !important;
+  white-space: nowrap !important;
+  gap: 6px !important;
+  border-width: 8px 18px !important;
+  border-image-width: 8px 18px !important;
+  padding: 2px 4px !important;
+}
+@media (max-width: 375px), (max-height: 670px) {
+  body:not(.desk) section.towerscr .overbar.two > button:not(.cta) {
+    flex: 0 0 76px !important;
+    min-height: 48px !important;
+  }
+  body:not(.desk) section.towerscr .overbar.two > button.cta {
+    font-size: 14.5px !important;
+    border-width: 7px 15px !important;
+    border-image-width: 7px 15px !important;
+  }
+}
+
+/* 21-ladder: Tighter header & XP legend so sheet fits cleanly with zero scrollbar chrome */
+body:not(.desk) .ptab .pme {
+  gap: 8px !important;
+}
+body:not(.desk) .ptab .xpnote-grid {
+  line-height: 1.25 !important;
 }
 
 /* Keep small compact screens zero-scroll inside Menu & other bottom sheets */
