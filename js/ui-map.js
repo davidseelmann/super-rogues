@@ -217,7 +217,9 @@
         : matchedReq ? { html: '✨ Hero Bonus Ready', tone: 'safe' }
         : hasFight ? { html: 'High Risk • Loot', tone: 'warn' }
         : { html: 'Mystery Encounter', tone: 'rare' };
-      return posterHTML(i, 'event' + (e.rar === 'rare' ? ' b-rare' : ''), `<span class="rays"></span><span class="ev-orb"><span class="evbig">${evIcon(o.id)}</span></span>`, esc(e.name), `<span class="small">${esc(e.text)}</span>`, [{ html: p1, tone: 'rare' }, p2], `<span>${I('dice')} Open Event</span>`, EV_RAR[e.rar] || 'Event');
+      const EV_ART = { fairy: 'art/ui/ev-fairy.webp', bounty: 'art/ui/ev-bounty.webp', altar: 'art/ui/altar-medallion.webp' };
+      const orbHTML = EV_ART[o.id] ? `<span class="ev-orb has-art"><img class="ev-orb-art" src="${EV_ART[o.id]}" alt=""></span>` : `<span class="ev-orb"><span class="evbig">${evIcon(o.id)}</span></span>`;
+      return posterHTML(i, 'event' + (e.rar === 'rare' ? ' b-rare' : ''), `<span class="rays"></span>${orbHTML}`, esc(e.name), `<span class="small">${esc(e.text)}</span>`, [{ html: p1, tone: 'rare' }, p2], `<span>${I('dice')} Open Event</span>`, EV_RAR[e.rar] || 'Event');
     }
     return '';
   }

@@ -95,8 +95,9 @@
   // 3 choices with a visible price or risk; some ask you to pick the hero, item or item type they apply to
   function eventHTML() {
     const e = EVENT[U.run.cur.id], chs = Run.eventChoices(U.run);
-    const evMedInner = e.id === 'altar' ? `<img class="evmed-art" src="art/ui/altar-medallion.webp" alt="">` : evIcon(e.id);
-    const head = `<section class="event ev-${e.rar || 'common'}">${U.run.cur.done || U.run.cur.pick != null ? '' : `<button class="evskipb" data-act="leave">Skip ${I('arrow')}</button>`}<div class="evmed ${e.id === 'altar' ? 'has-art' : ''}">${evMedInner}</div>${EV_RAR[e.rar] ? `<p class="center"><span class="evrar">${EV_RAR[e.rar]}</span></p>` : ''}<h2>${esc(e.name)}</h2>${U.run.cur.done ? '' : `<p>${esc(e.text)}</p>`}`;
+    const EV_ART = { altar: 'art/ui/altar-medallion.webp', fairy: 'art/ui/ev-fairy.webp', bounty: 'art/ui/ev-bounty.webp' };
+    const evMedInner = EV_ART[e.id] ? `<img class="evmed-art" src="${EV_ART[e.id]}" alt="">` : evIcon(e.id);
+    const head = `<section class="event ev-${e.rar || 'common'}">${U.run.cur.done || U.run.cur.pick != null ? '' : `<button class="evskipb" data-act="leave">Skip ${I('arrow')}</button>`}<div class="evmed ${EV_ART[e.id] ? 'has-art' : ''}">${evMedInner}</div>${EV_RAR[e.rar] ? `<p class="center"><span class="evrar">${EV_RAR[e.rar]}</span></p>` : ''}<h2>${esc(e.name)}</h2>${U.run.cur.done ? '' : `<p>${esc(e.text)}</p>`}`;
     if (U.run.cur.done) return head + `${gainsHTML(U.run.cur.gains)}<div class="card result">${fmt(U.run.cur.done)}</div><div class="bar"><button class="primary big" data-act="leave">Continue ${I('arrow')}</button></div></section>`;
     const pickCh = U.run.cur.pick != null ? chs[U.run.cur.pick] : null;
     if (pickCh) {
@@ -139,7 +140,7 @@
     // Play again
     const won = U.run.result === 'clear', V = won ? B.victoryOf(U.run.lives) : null;
     const brokenShieldSVG = `<svg class="broken-ward-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 L28 7 V16 C28 23 22 28 16 30 C10 28 4 23 4 16 V7 Z" fill="#451a1a" stroke="#ef4444" stroke-width="2"/><path d="M16 2 L13 11 L18 16 L12 21 L16 30" fill="none" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/></svg>`;
-    const head = won ? `<h2 class="sc ovh">${V.icon} ${V.name} victory!</h2><p class="ovsub">${U.run.lives >= CFG.lives ? 'No fight lost' : 'Your Ward broke on the way'}</p>`
+    const head = won ? `${U.run.lives >= CFG.lives ? `<div class="vic-crest-wrap"><img class="vic-diamond-crest" src="art/ui/victory-diamond-crest.webp" alt=""></div><h2 class="sc ovh">${V.name} victory!</h2>` : `<h2 class="sc ovh">${V.icon} ${V.name} victory!</h2>`}<p class="ovsub">${U.run.lives >= CFG.lives ? 'No fight lost' : 'Your Ward broke on the way'}</p>`
       : `<div class="lp-head-block"><div class="lp-title-row">${brokenShieldSVG} <h2 class="lp-modal-title">The Ward is <span class="crimson-text">Broken</span></h2></div></div>`;
     // the victory screen of a completed run, before the Gauntlet gate
     if (won && !U.run.tower) return `<section class="title vicscr">${head}<div class="vicart" aria-hidden="true">${V.icon}</div>
@@ -189,7 +190,7 @@
       <div class="lp-body-grid" id="lpmeter" style="--lc:${l.color};--lh:${l.hi}">
         <div class="lp-left-crest-card">
           <div class="crest-emblem-wrap">
-            ${emblem(lgi, 64)}
+            ${lgi === 0 ? `<img class="tier-crest-art lgem" src="art/ui/tier-bronze-crest.webp" alt="">` : emblem(lgi, 64)}
           </div>
           <div class="crest-tier-title">${l.name.toUpperCase()} TIER</div>
         </div>
@@ -237,7 +238,7 @@
       m.style.setProperty('--lc', l.color);
       m.style.setProperty('--lh', l.hi);
       const wrap = m.querySelector('.crest-emblem-wrap');
-      if (wrap) wrap.innerHTML = emblem(i, 64);
+      if (wrap) wrap.innerHTML = i === 0 ? `<img class="tier-crest-art" src="art/ui/tier-bronze-crest.webp" alt="">` : emblem(i, 64);
       const title = m.querySelector('.crest-tier-title');
       if (title) title.textContent = `${l.name.toUpperCase()} TIER`;
       if (B.Juice) B.Juice.bump(m);
@@ -281,18 +282,7 @@
     const note = U.run.xpWait ? 'Counting your XP…' : U.run.xpErr ? 'Your XP could not be saved (no connection).' : '';
     const pct = Math.round(100 * S.into / S.need);
 
-    const levelBadgeSVG = `<svg class="lvl-gold-shield" viewBox="0 0 100 110" aria-hidden="true">
-      <defs>
-        <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#fffbeb"/>
-          <stop offset="25%" stop-color="#fde047"/>
-          <stop offset="60%" stop-color="#eab308"/>
-          <stop offset="100%" stop-color="#854d0e"/>
-        </linearGradient>
-      </defs>
-      <polygon points="50,4 94,22 94,76 50,104 6,76 6,22" fill="url(#shieldGrad)" stroke="#451a03" stroke-width="3"/>
-      <polygon points="50,10 88,26 88,72 50,96 12,72 12,26" fill="#78350f" opacity="0.3"/>
-    </svg>`;
+    const levelBadgeSVG = `<img class="lvl-gold-shield-art" src="art/ui/level-shield.webp" alt="">`;
 
     const chestSVG = `<img class="fantasy-chest-3d chest-art-img" src="art/ui/treasure-chest.webp" alt="">`;
 

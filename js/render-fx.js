@@ -461,6 +461,15 @@
         const btint = boss === 'mirewitch' ? 'rgba(20, 80, 40, 0.22)' : boss === 'lichqueen' ? 'rgba(30, 80, 140, 0.25)' : boss === 'hollowking' ? 'rgba(60, 40, 95, 0.22)' : 'rgba(0,0,0,0)';
         if (btint !== 'rgba(0,0,0,0)') { g.fillStyle = btint; g.fillRect(0, 0, W, H); }
       }
+      if (!v.desk) {
+        const vig = g.createLinearGradient(0, 0, 0, H);
+        vig.addColorStop(0, 'rgba(8, 14, 28, 0.34)');
+        vig.addColorStop(0.28, 'rgba(8, 14, 28, 0.08)');
+        vig.addColorStop(0.75, 'rgba(8, 14, 28, 0.14)');
+        vig.addColorStop(1, 'rgba(8, 14, 28, 0.52)');
+        g.fillStyle = vig;
+        g.fillRect(0, 0, W, H);
+      }
       return true;
     }
     const bg = g.createLinearGradient(0, 0, 0, H);
@@ -495,10 +504,11 @@
     c.width = Math.round(W * v.dpr); c.height = Math.round(H * v.dpr);
     const g = c.getContext('2d'); g.scale(v.dpr, v.dpr);
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    if (v.desk) {
-      const ok = paintWorldGlade(g, v, R, W, H, boss);
-      v.bd = { R, boss: boss || null, desk: true, hasImg: ok, c }; return c;
-    }
+    const ok = paintWorldGlade(g, v, R, W, H, boss);
+    v.bd = { R, boss: boss || null, desk: !!v.desk, hasImg: ok, c };
+    return c;
+  }
+  function _unusedLegacySky(g, v, R, W, H, top, rnd, boss) {
     const sky = g.createLinearGradient(0, 0, 0, H);
     if (R) { sky.addColorStop(0, '#120c1e'); sky.addColorStop(0.5, '#2a1c3f'); sky.addColorStop(1, '#0d0915'); }
     else { sky.addColorStop(0, '#4f9ff0'); sky.addColorStop(Math.min(0.9, top / H * 1.1), '#aee0ff'); sky.addColorStop(1, '#d9f2ff'); }

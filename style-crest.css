@@ -2357,5 +2357,705 @@ body:not(.desk) .ptab .xpnote-grid {
   }
 }
 
+/* =========================================================================
+   v1.29 Full AAA Sliced WebP UI Kit Across All 23 Screens
+   33 lightweight reusable WebP assets (~231 KB total) in art/ui/*.webp.
+   All border-image elements keep matching opaque background-color for AA.
+   ========================================================================= */
 
+/* --- Global Top Bar (#top) --- */
+body:not(.desk) #top button.prog {
+  background-color: #121c30 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 5px 15px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/day-crest.webp") !important;
+  border-image-slice: 14 34 14 34 fill !important;
+  border-image-width: 5px 15px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  padding: 2px 4px !important;
+  min-height: 34px !important;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5)) !important;
+}
+body:not(.desk) #top .bag,
+body:not(.desk) #top .muteb,
+body:not(.desk) #top .hamb,
+body:not(.desk) #top [data-act="home-menu"],
+body:not(.desk) #top [data-act="team"],
+body:not(.desk) #top [data-act="menu"],
+body:not(.desk) #top [data-act="sound"] {
+  background: url("art/ui/top-btn-frame.webp") center / 100% 100% no-repeat !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.52)) !important;
+}
 
+/* --- 07-map-path & 08-map-event-tip --- */
+body:not(.desk) .rday-ribbon {
+  background-color: #121c30 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 6px 20px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/ribbon-dark-gold.webp") !important;
+  border-image-slice: 12 36 12 36 fill !important;
+  border-image-width: 6px 20px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  padding: 2px 6px !important;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6)) !important;
+}
+
+/* Ornate filigree map cards: Gold (medium/easy/rare), Crimson (hard/boss), Arcane (event/shop/duel) */
+body:not(.desk) .banner.v2.b-medium,
+body:not(.desk) .banner.v2.b-easy,
+body:not(.desk) .banner.v2.b-rare {
+  background-color: #1b1812 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 9px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-gold.webp") !important;
+  border-image-slice: 34 34 34 34 fill !important;
+  border-image-width: 9px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 4px 4px 6px !important;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.62)) !important;
+}
+body:not(.desk) .banner.v2.b-hard,
+body:not(.desk) .banner.v2.b-boss {
+  background-color: #241016 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 9px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-crimson.webp") !important;
+  border-image-slice: 34 34 34 34 fill !important;
+  border-image-width: 9px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 4px 4px 6px !important;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.62)) !important;
+}
+body:not(.desk) .banner.v2.b-event:not(.b-rare),
+body:not(.desk) .banner.v2.b-shop,
+body:not(.desk) .banner.v2.b-duel {
+  background-color: #19122e !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 9px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-arcane.webp") !important;
+  border-image-slice: 34 34 34 34 fill !important;
+  border-image-width: 9px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 4px 4px 6px !important;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.62)) !important;
+}
+
+/* Replace harsh diagonal stripes with soft radial spotlight behind medallions */
+body:not(.desk) .banner.v2 .scene {
+  background: radial-gradient(circle at 50% 48%, rgba(245, 200, 96, 0.16), transparent 72%) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+body:not(.desk) .banner.v2 .scene .rays {
+  opacity: 0.14 !important;
+}
+body:not(.desk) .banner.v2.b-hard .scene,
+body:not(.desk) .banner.v2.b-boss .scene {
+  background: radial-gradient(circle at 50% 48%, rgba(244, 63, 94, 0.2), transparent 72%) !important;
+}
+body:not(.desk) .banner.v2.b-event:not(.b-rare) .scene,
+body:not(.desk) .banner.v2.b-shop .scene {
+  background: radial-gradient(circle at 50% 48%, rgba(168, 85, 247, 0.22), transparent 72%) !important;
+}
+
+/* Circular ornate compass-star medallion rings over enemies & painted event orbs */
+body:not(.desk) .banner.v2 .ev-orb,
+body:not(.desk) .banner.v2 .mobs .mob {
+  position: relative !important;
+  overflow: visible !important;
+  border: none !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.58) !important;
+}
+body:not(.desk) .banner.v2 .ev-orb {
+  width: 78px !important;
+  height: 78px !important;
+  padding: 5px !important;
+  background: #0d1526 !important;
+  border-radius: 50% !important;
+}
+body:not(.desk) .banner.v2 .ev-orb .ev-orb-art {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  display: block !important;
+}
+body:not(.desk) .banner.v2 .ev-orb::after,
+body:not(.desk) .banner.v2 .mobs .mob::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  background: url("art/ui/medallion-gold.webp") center / contain no-repeat;
+  pointer-events: none;
+  z-index: 2;
+}
+body:not(.desk) .banner.v2.b-hard .mobs .mob::after,
+body:not(.desk) .banner.v2.b-boss .mobs .mob::after {
+  background-image: url("art/ui/medallion-crimson.webp");
+}
+body:not(.desk) .banner.v2.b-event:not(.b-rare) .ev-orb::after,
+body:not(.desk) .banner.v2.b-shop .mobs .mob::after {
+  background-image: url("art/ui/medallion-arcane.webp");
+}
+body:not(.desk) .banner.v2 .mobs .mob img.por {
+  border-radius: 50% !important;
+  display: block !important;
+}
+body:not(.desk) .banner.v2 .mobs .mob i,
+body:not(.desk) .banner.v2 .mobs .mob .elt-crown {
+  z-index: 3 !important;
+}
+
+/* Sculpted OR divider medallion */
+body:not(.desk) .or-badge {
+  background: url("art/ui/or-medallion.webp") center / 100% 100% no-repeat !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 38px !important;
+  height: 38px !important;
+  color: #fde68a !important;
+  font-weight: 900 !important;
+  font-size: 11px !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72)) !important;
+}
+
+/* Sculpted beveled bronze / crimson / arcane map card action buttons */
+body:not(.desk) .banner.v2 .card-action-btn {
+  background-color: #6b4514 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 7px 14px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/btn-bronze.webp") !important;
+  border-image-slice: 16 32 16 32 fill !important;
+  border-image-width: 7px 14px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  color: #fef3c7 !important;
+  padding: 1px 4px !important;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5)) !important;
+}
+body:not(.desk) .banner.v2.b-hard .card-action-btn,
+body:not(.desk) .banner.v2.b-boss .card-action-btn {
+  background-color: #6e1c1a !important;
+  border-image-source: url("art/ui/btn-crimson.webp") !important;
+  color: #ffe4e6 !important;
+}
+body:not(.desk) .banner.v2.b-event:not(.b-rare) .card-action-btn,
+body:not(.desk) .banner.v2.b-duel .card-action-btn {
+  background-color: #461e7c !important;
+  border-image-source: url("art/ui/btn-arcane.webp") !important;
+  color: #f3e8ff !important;
+}
+
+/* Framed Squad Dock & tab ribbon */
+body:not(.desk) .map .mstrip.squad-dock {
+  background-color: #121c30 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 8px 8px 6px 8px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/panel-frame.webp") !important;
+  border-image-slice: 36 36 36 36 fill !important;
+  border-image-width: 8px 8px 6px 8px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+body:not(.desk) .squad-dock .dock-tab {
+  background-color: #121c30 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 3px 12px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/ribbon-dark-gold.webp") !important;
+  border-image-slice: 12 36 12 36 fill !important;
+  border-image-width: 3px 12px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+/* --- 05-hero-draft: Arcane beveled Random (+2 Gold) button --- */
+#screen .draft-stage button.draft-random-btn {
+  background-color: #461e7c !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 7px 14px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/btn-arcane.webp") !important;
+  border-image-slice: 16 32 16 32 fill !important;
+  border-image-width: 7px 14px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 2px 4px !important;
+  color: #f3e8ff !important;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.52)) !important;
+}
+
+/* --- 09-deploy-hud & 10-battle-hud: Ornate gilded Arena Frame + notched HUD cards --- */
+body:not(.desk) .m-deploy .boardwrap,
+body:not(.desk) .m-battle .boardwrap {
+  position: relative !important;
+  padding: 2px !important;
+  box-sizing: border-box !important;
+}
+body:not(.desk) .m-deploy .boardwrap::after,
+body:not(.desk) .m-battle .boardwrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-width: 11px;
+  border-color: transparent;
+  border-image-source: url("art/ui/arena-frame.webp");
+  border-image-slice: 34 34 34 34;
+  border-image-width: 11px;
+  border-image-repeat: stretch;
+  pointer-events: none;
+  z-index: 6;
+}
+body:not(.desk) .m-deploy .boardwrap #board,
+body:not(.desk) .m-battle .boardwrap #board {
+  border-radius: 6px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65) !important;
+}
+body:not(.desk) .m-subhead,
+body:not(.desk) .m-foes,
+body:not(.desk) .m-deploy .dsquad,
+body:not(.desk) #tstrip .ts,
+body:not(.desk) #estrip .ec {
+  background-color: #121d32 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 4px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-notched.webp") !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-image-width: 4px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+body:not(.desk) .m-subhead {
+  padding: 2px 6px !important;
+}
+body:not(.desk) #tstrip .ts,
+body:not(.desk) #estrip .ec {
+  padding: 2px 5px !important;
+}
+body:not(.desk) .m-battle .bpanel {
+  gap: 2px !important;
+}
+body:not(.desk) .m-battle .teamstrip.v2 {
+  gap: 3px !important;
+}
+body:not(.desk) .m-battle:has(#info:not(.empty)) #tstrip .ts {
+  padding: 1px 4px !important;
+}
+body:not(.desk) .m-battle:has(#info:not(.empty)) .bph {
+  margin: 0 !important;
+  padding: 0 2px !important;
+}
+body:not(.desk) .m-battle:has(#info:not(.empty)) #info {
+  padding: 3px 7px !important;
+  margin-top: 1px !important;
+}
+@media (max-height: 670px) {
+  body:not(.desk) .m-battle:has(#info:not(.empty)) .m-subhead {
+    padding: 1px 5px !important;
+  }
+  body:not(.desk) .m-battle:has(#info:not(.empty)) #tstrip .ts {
+    border-width: 3px !important;
+    border-image-width: 3px !important;
+    padding: 0 3px !important;
+    gap: 5px !important;
+  }
+  body:not(.desk) .m-battle:has(#info:not(.empty)) #tstrip .ts img.por {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  body:not(.desk) .m-battle:has(#info:not(.empty)) #estrip .ec {
+    border-width: 3px !important;
+    border-image-width: 3px !important;
+    padding: 0 4px !important;
+  }
+  body:not(.desk) .m-battle:has(#info:not(.empty)) #info {
+    padding: 2px 6px !important;
+    font-size: 11px !important;
+  }
+}
+body:not(.desk) .m-deploy .tutmove,
+body:not(.desk) .m-deploy .depban {
+  background-color: #121d32 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 5px 16px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/ribbon-dark-gold.webp") !important;
+  border-image-slice: 12 36 12 36 fill !important;
+  border-image-width: 5px 16px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+
+/* --- Arcane rune circle backdrop on Level Up, Shop, Event, Post-Run League & XP --- */
+body:not(.desk) section.levelup,
+body:not(.desk) section.shop,
+body:not(.desk) section.event,
+body:not(.desk) section.lpscr,
+body:not(.desk) section.xpscr {
+  background-color: #080d1a !important;
+  background-image: url("art/ui/bg-arcane-circle.webp") !important;
+  background-size: cover !important;
+  background-position: center 28% !important;
+  background-repeat: no-repeat !important;
+}
+
+/* --- 13-levelup: Winged LEVEL UP! banner, ornate portrait frame, notched power cards --- */
+body:not(.desk) section.levelup > h2,
+body:not(.desk) section.levelup .luhead h2 {
+  background: url("art/ui/banner-winged-gold.webp") center / 100% 100% no-repeat !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-height: 70px !important;
+  padding: 16px 46px 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #fff4cc !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) !important;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.6)) !important;
+}
+body:not(.desk) section.levelup .luhero .lufull {
+  border-style: solid !important;
+  border-width: 9px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/portrait-frame-ornate.webp") !important;
+  border-image-slice: 28 28 28 28 !important;
+  border-image-width: 9px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 6px !important;
+  background-color: #0d1526 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  padding: 2px !important;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65)) !important;
+}
+body:not(.desk) .spec2 .card.opt {
+  background-color: #121e35 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 7px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-notched.webp") !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-image-width: 7px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+/* --- 14-item-shop: Notched stock cards & compass-star metallic socket bezels --- */
+body:not(.desk) section.shop .card.stock.v2 {
+  background-color: #121e35 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 7px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-notched.webp") !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-image-width: 7px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 4px 6px !important;
+}
+body:not(.desk) section.shop .medal.item-socket {
+  position: relative !important;
+  overflow: visible !important;
+}
+body:not(.desk) section.shop .medal.item-socket::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  background: url("art/ui/socket-ring.webp") center / contain no-repeat;
+  pointer-events: none;
+  z-index: 2;
+}
+body:not(.desk) section.shop .medal.item-socket.r-uncommon::after {
+  filter: drop-shadow(0 0 6px rgba(40, 201, 126, 0.55));
+}
+body:not(.desk) section.shop .medal.item-socket.r-rare::after {
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55));
+}
+body:not(.desk) section.shop .medal.item-socket.r-epic::after {
+  filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.6));
+}
+body:not(.desk) section.shop .medal.item-socket.r-legendary::after,
+body:not(.desk) section.shop .medal.item-socket.r-mythic::after {
+  filter: drop-shadow(0 0 7px rgba(245, 198, 72, 0.65));
+}
+
+/* --- 15-event-altar: Radiant gold title & notched choice/tip cards --- */
+body:not(.desk) section.event h2 {
+  background: none !important;
+  color: #f8d26a !important;
+  -webkit-text-fill-color: #f8d26a !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.88), 0 0 16px rgba(245, 195, 74, 0.28) !important;
+}
+body:not(.desk) section.event .evch,
+body:not(.desk) section.event .gtip {
+  background-color: #121e35 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 7px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-notched.webp") !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-image-width: 7px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+/* --- 17-gauntlet-gate: Radiant gold title, notched rule/input cards & gold champion card --- */
+body:not(.desk) section.towerscr .gtitle {
+  background: none !important;
+  color: #f8d26a !important;
+  -webkit-text-fill-color: #f8d26a !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.88), 0 0 18px rgba(245, 195, 74, 0.3) !important;
+}
+body:not(.desk) section.towerscr .trules > li:not(.champcard),
+body:not(.desk) section.towerscr .tname-wrap {
+  background-color: #121d32 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 6px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-notched.webp") !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-image-width: 6px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+body:not(.desk) section.towerscr .trules > li.champcard {
+  background-color: #251b12 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 7px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-gold.webp") !important;
+  border-image-slice: 34 34 34 34 fill !important;
+  border-image-width: 7px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+/* --- 18-postrun-league: Winged diamond crest, bronze shield & clean spacing above .gtip --- */
+.vic-crest-wrap {
+  display: flex;
+  justify-content: center;
+  margin: -4px auto -10px;
+}
+.vic-diamond-crest {
+  width: 66px;
+  height: 44px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 12px rgba(56, 189, 248, 0.35));
+}
+body:not(.desk) section.lpscr .ovh {
+  background: none !important;
+  color: #f8d26a !important;
+  -webkit-text-fill-color: #f8d26a !important;
+  margin-top: 2px !important;
+  margin-bottom: 0 !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.88), 0 0 18px rgba(245, 195, 74, 0.3) !important;
+}
+body:not(.desk) section.lpscr .ovsub {
+  margin: 0 !important;
+  font-size: 12px !important;
+}
+body:not(.desk) section.lpscr .lp-modal-wrap {
+  gap: 5px !important;
+}
+body:not(.desk) section.lpscr .lp-body-grid {
+  gap: 5px !important;
+}
+body:not(.desk) section.lpscr .lp-left-crest-card {
+  background-color: #132135 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 7px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-notched.webp") !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-image-width: 7px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  padding: 2px 12px !important;
+}
+body:not(.desk) section.lpscr .lp-right-panel {
+  padding: 8px 12px !important;
+  gap: 6px !important;
+}
+body:not(.desk) section.lpscr .lp-delta-val {
+  font-size: 34px !important;
+}
+body:not(.desk) section.lpscr .rank-protect-badge {
+  padding: 5px 8px !important;
+}
+.tier-crest-art {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+
+/* --- 19-postrun-xp: Painted golden level shield & ornate loot tile frames --- */
+.xp-level-crest,
+body:not(.desk) section.xpscr .xp-level-crest,
+body.desk section.xpscr .xp-level-crest {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  position: relative !important;
+  width: 58px !important;
+  height: 62px !important;
+}
+.xp-level-crest .lvl-gold-shield-art {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 0;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+}
+.xp-level-crest .crest-text-overlay,
+.crest-text-overlay {
+  position: relative !important;
+  z-index: 2 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #fff3c4 !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) !important;
+}
+.xp-level-crest .crest-text-overlay .crest-num,
+.xp-level-crest .crest-text-overlay .crest-lbl {
+  color: #fff3c4 !important;
+}
+body:not(.desk) section.xpscr .loot-card-3d {
+  background-color: #132135 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 8px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/loot-tile-frame.webp") !important;
+  border-image-slice: 24 24 24 24 !important;
+  border-image-width: 8px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 6px !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55) !important;
+}
+
+/* --- Modal Sheet Cards: Quests (03), Gear Up (16), Crown Shop (20), Profile (22) --- */
+body:not(.desk) #modal .qstreak,
+body:not(.desk) #modal .qrow,
+body:not(.desk) #modal .qdaily,
+body:not(.desk) #modal .wallet,
+body:not(.desk) #modal .perk,
+body:not(.desk) #modal .pstats > div,
+body:not(.desk) #modal .pstats > .pstatb,
+body:not(.desk) #modal .pmore .phh {
+  background-color: #121d32 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 6px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-notched.webp") !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-image-width: 6px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+body:not(.desk) #modal .sheet.gearsheet .gdet {
+  background-color: #121d32 !important;
+  background-image: none !important;
+  background-clip: padding-box !important;
+  border-style: solid !important;
+  border-width: 5px !important;
+  border-color: transparent !important;
+  border-image-source: url("art/ui/card-frame-notched.webp") !important;
+  border-image-slice: 24 24 24 24 fill !important;
+  border-image-width: 5px !important;
+  border-image-repeat: stretch !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+body:not(.desk) #modal .wallet {
+  background-color: #1d1812 !important;
+  border-image-source: url("art/ui/card-frame-gold.webp") !important;
+  border-image-slice: 34 34 34 34 fill !important;
+}
+body:not(.desk) #modal .qdaily {
+  border-image-source: url("art/ui/card-frame-gold.webp") !important;
+  border-image-slice: 34 34 34 34 fill !important;
+  background-color: #161d2e !important;
+}

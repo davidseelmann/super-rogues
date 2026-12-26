@@ -148,8 +148,8 @@
       }
       return (c + r) % 2 ? `hsla(222, 20%, ${15 + n * 3}%, 0.72)` : `hsla(224, 22%, ${18 + n * 3}%, 0.72)`;
     }
-    if (o.deploy) return r >= 4 ? `hsl(188,32%,${18 + n * 4}%)` : `hsl(348,22%,${14 + n * 3}%)`;
-    return (c + r) % 2 ? `hsl(222,20%,${15 + n * 3}%)` : `hsl(224,22%,${18 + n * 3}%)`;
+    if (o.deploy) return r >= 4 ? `hsla(176,42%,${20 + n * 4}%,0.68)` : `hsla(348,28%,${15 + n * 3}%,0.68)`;
+    return (c + r) % 2 ? `hsla(222,22%,${14 + n * 3}%,0.74)` : `hsla(224,24%,${18 + n * 3}%,0.74)`;
   }
   function drawBoard(v, o, W) {
     const { ctx, size } = v, tk = (W && W.tk) || {};
